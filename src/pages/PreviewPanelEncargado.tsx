@@ -47,7 +47,7 @@ export default function PreviewPanelEncargado() {
     const cargar = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        navigate("/auth?redirect=/preview-panel-encargado", { replace: true })
+        navigate("/auth?redirect=/panel-encargado-clasico", { replace: true })
         return
       }
       const { data: empleado } = await supabase

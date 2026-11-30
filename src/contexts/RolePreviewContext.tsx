@@ -123,7 +123,7 @@ export const ROL_LABEL: Record<RolApp, string> = {
 
 export const ROL_HOME: Record<RolApp, string> = {
   admin_rrhh: "/dashboard",
-  gerente_sucursal: "/preview-panel-encargado",
+  gerente_sucursal: "/panel-encargado",
   lider_grupo: "/dashboard",
   empleado: "/mi-dashboard",
 }

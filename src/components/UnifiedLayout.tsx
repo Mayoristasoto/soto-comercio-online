@@ -81,13 +81,18 @@ export default function UnifiedLayout() {
   useEffect(() => {
     if (!isGerenteUser || loadingAccesos) return
     const permitidas = [
-      '/preview-panel-encargado',
+      '/panel-encargado',
+      '/encargado',
+      '/mi-dashboard',
+      '/solicitudes',
+      '/rrhh/solicitudes',
+      '/mis-recibos',
       ...accesos.filter(a => a.activo).map(a => a.url.split('#')[0].split('?')[0]),
     ]
     const path = location.pathname
     const permitido = permitidas.some(r => path === r || path.startsWith(r + '/'))
     if (!permitido) {
-      navigate('/preview-panel-encargado', { replace: true })
+      navigate('/panel-encargado', { replace: true })
     }
   }, [isGerenteUser, loadingAccesos, accesos, location.pathname, navigate])
 
@@ -269,7 +274,7 @@ export default function UnifiedLayout() {
       <ForcedPasswordChange
         empleadoId={userInfo.id}
         empleadoEmail={userInfo.email}
-        onPasswordChanged={() => navigate('/preview-panel-encargado')}
+        onPasswordChanged={() => navigate('/encargado/inicio')}
         standalone
       />
     )
@@ -300,10 +305,10 @@ export default function UnifiedLayout() {
           variant="outline"
           size="sm"
           className="fixed left-3 top-3 z-50 bg-background shadow-sm"
-          onClick={() => navigate('/preview-panel-encargado')}
+          onClick={() => navigate('/panel-encargado')}
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Volver al panel
+          Volver a Gestión de Sucursal
         </Button>
         <main className="min-h-screen pt-14">
           <Outlet context={{ userInfo: userInfoVista }} />

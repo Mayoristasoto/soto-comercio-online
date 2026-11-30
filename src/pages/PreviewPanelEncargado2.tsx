@@ -65,7 +65,7 @@ export default function PreviewPanelEncargado2() {
   useEffect(() => {
     ;(async () => {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { navigate("/auth?redirect=/preview-panel-encargado-2", { replace: true }); return }
+      if (!user) { navigate("/auth?redirect=/panel-encargado", { replace: true }); return }
       const { data: yo } = await supabase.from("empleados").select("id, nombre").eq("user_id", user.id).maybeSingle()
       setNombre(yo?.nombre || "Encargado")
       setYoId((yo as any)?.id ?? null)
@@ -193,7 +193,7 @@ export default function PreviewPanelEncargado2() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-2xl font-bold">Hola, {nombre}</h1>
-            <p className="text-sm text-muted-foreground">Panel de encargado · versión 2 (prueba)</p>
+            <p className="text-sm text-muted-foreground">Panel de encargado</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {esRRHH && (
@@ -201,8 +201,8 @@ export default function PreviewPanelEncargado2() {
                 <UserCog className="mr-1 h-4 w-4" /> Qué ve cada encargado
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={() => navigate("/preview-panel-encargado")}>
-              <ArrowLeftRight className="mr-1 h-4 w-4" /> Ver versión clásica
+            <Button variant="outline" size="sm" onClick={() => navigate("/mi-dashboard")}>
+              <ArrowLeftRight className="mr-1 h-4 w-4" /> Mi cuenta personal
             </Button>
           </div>
         </div>

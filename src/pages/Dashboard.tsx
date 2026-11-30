@@ -234,7 +234,7 @@ export default function Dashboard() {
 
   // Panel simplificado (solo lectura) para encargados/gerentes de sucursal
   if (isGerente) {
-    return <Navigate to="/preview-panel-encargado" replace />
+    return <Navigate to="/encargado/inicio" replace />
   }
 
 

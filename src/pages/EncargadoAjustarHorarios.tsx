@@ -93,7 +93,7 @@ export default function EncargadoAjustarHorarios() {
   const visibles = filtroSuc !== "todas" ? empleados.filter(e => (filtroSuc === "sin" ? !e.sucursal_id : e.sucursal_id === filtroSuc)) : empleados;
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto">
-      <Button variant="ghost" size="sm" onClick={() => navigate("/preview-panel-encargado-2")}><ArrowLeft className="h-4 w-4 mr-1" /> Volver al panel</Button>
+      <Button variant="ghost" size="sm" onClick={() => navigate("/panel-encargado")}><ArrowLeft className="h-4 w-4 mr-1" /> Volver al panel</Button>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Clock className="h-5 w-5 text-primary" /> {esRRHH ? "Ajustar horarios de empleados" : "Ajustar horarios de mi equipo"}</CardTitle>

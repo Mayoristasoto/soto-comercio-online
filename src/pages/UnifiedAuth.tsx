@@ -32,7 +32,7 @@ export default function UnifiedAuth() {
       .maybeSingle()
 
     if (empleado?.rol === 'gerente_sucursal') {
-      navigate('/preview-panel-encargado', { replace: true })
+      navigate('/encargado/inicio', { replace: true })
       return
     }
 

@@ -1,3 +1,4 @@
+import EncargadoInicio from "./pages/EncargadoInicio";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -295,7 +296,7 @@ const App = () => (
               <Route path="aprobar-fotos-faciales" element={<AprobarFotosFaciales />} />
               <Route path="instructivo-screenshots" element={<InstructivoScreenshots />} />
               <Route path="editor-fechas-ingreso" element={<EditorFechasIngreso />} />
-              <Route path="preview-panel-encargado" element={<PreviewPanelEncargado />} />
+              <Route path="preview-panel-encargado" element={<Navigate to="/panel-encargado" replace />} />
             </Route>
             
             {/* Módulo Finanzas / Rentabilidad */}
@@ -339,8 +340,11 @@ const App = () => (
           <Route path="/calificar-v2/:token" element={<CalificarEmpleadoV2 />} />
 
           {/* Preview del panel de encargados (standalone) */}
-          <Route path="/preview-panel-encargado" element={<PreviewPanelEncargado />} />
-          <Route path="/preview-panel-encargado-2" element={<PreviewPanelEncargado2 />} />
+          <Route path="/panel-encargado" element={<PreviewPanelEncargado2 />} />
+          <Route path="/encargado/inicio" element={<EncargadoInicio />} />
+          <Route path="/panel-encargado-clasico" element={<PreviewPanelEncargado />} />
+          <Route path="/preview-panel-encargado" element={<Navigate to="/panel-encargado" replace />} />
+          <Route path="/preview-panel-encargado-2" element={<Navigate to="/panel-encargado" replace />} />
           <Route path="/encargado/ajustar-horarios" element={<EncargadoAjustarHorarios />} />
 
           
