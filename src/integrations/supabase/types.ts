@@ -4904,6 +4904,40 @@ export type Database = {
           },
         ]
       }
+      encargado_alerta_seguimiento: {
+        Row: {
+          alerta_id: string
+          alerta_tipo: string
+          created_at: string
+          empleado_id: string
+          hablado_at: string | null
+          hablado_por: string | null
+          id: string
+          revision_pedida_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alerta_id: string
+          alerta_tipo: string
+          created_at?: string
+          empleado_id: string
+          hablado_at?: string | null
+          hablado_por?: string | null
+          id?: string
+          revision_pedida_at?: string | null
+        }
+        Update: {
+          alerta_id?: string
+          alerta_tipo?: string
+          created_at?: string
+          empleado_id?: string
+          hablado_at?: string | null
+          hablado_por?: string | null
+          id?: string
+          revision_pedida_at?: string | null
+        }
+        Relationships: []
+      }
       encargado_dashboard_accesos: {
         Row: {
           activo: boolean

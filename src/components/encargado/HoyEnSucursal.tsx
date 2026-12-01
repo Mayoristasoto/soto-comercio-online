@@ -49,14 +49,17 @@ export function HoyEnSucursal({ empleados, yoId }: { empleados: Emp[]; yoId: str
       return data as { tardanzas: any[]; pausas: any[] }
     },
   })
-  const revisiones = useQuery({
-    queryKey: ["encargado-revisiones", desde],
-    queryFn: async () => {
-      const { data } = await (supabase as any).from("solicitudes_generales").select("datos").eq("tipo_solicitud", "revision_tardanza").gte("created_at", desde)
-      return new Set(((data || []) as any[]).map((r) => r.datos?.tardio_id))
-    },
-  })
-  const yaPedida = (id: string) => pedidas.has(id) || revisiones.data?.has(id)
+  const yaPedida = (id: string) => pedidas.has(id) || !!(al.data?.tardanzas || []).find((t) => t.id === id)?.revision_at
+  const seguir = async (items: { tipo: "tardanza" | "pausa"; id: string; empleado_id: string }[], campo: "hablado" | "revision") => {
+    const ahora = new Date().toISOString()
+    const { error } = await (supabase as any).from("encargado_alerta_seguimiento").upsert(items.map((i) => ({
+      alerta_tipo: i.tipo, alerta_id: i.id, empleado_id: i.empleado_id,
+      ...(campo === "hablado" ? { hablado_at: ahora, hablado_por: yoId } : { revision_pedida_at: ahora }),
+    })), { onConflict: "alerta_tipo,alerta_id" })
+    if (error) { toast.error(error.message); return }
+    if (campo === "hablado") toast.success("Marcado como hablado. RRHH ya lo ve.")
+    al.refetch()
+  }
   const tard = (al.data?.tardanzas || []).filter((t) => ids.has(t.empleado_id))
   const paus = (al.data?.pausas || []).filter((p) => ids.has(p.empleado_id))
   const tardHoy = new Map(tard.filter((t) => t.fecha === hoy).map((t) => [t.empleado_id, t]))
@@ -119,25 +122,39 @@ export function HoyEnSucursal({ empleados, yoId }: { empleados: Emp[]; yoId: str
           {!q.isLoading && filas.length === 0 && <p className="p-3 text-sm text-muted-foreground">No hay personas de tu equipo para hoy.</p>}
         </div>
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold">Llegadas tarde y descansos excedidos — últimos 7 días</h3>
+          <h3 className="text-sm font-semibold">Últimos 7 días, por persona</h3>
           <div className="divide-y rounded-md border">
-            {[...tard.map((t) => ({ k: "t" + t.id, f: t.fecha, t })), ...paus.map((p) => ({ k: "p" + p.id, f: p.fecha, p }))]
-              .sort((a, b) => b.f.localeCompare(a.f)).map((x: any) => (
-              <div key={x.k} className="flex flex-wrap items-center gap-2 p-2 text-sm">
-                <span className="w-12 text-xs text-muted-foreground">{x.f.slice(8)}/{x.f.slice(5, 7)}</span>
-                <span className="min-w-48 font-medium">{nombreDe((x.t || x.p).empleado_id)}</span>
-                {x.t ? <span><Clock className="mr-1 inline h-3 w-3 text-destructive" />Llegó {x.t.minutos} min tarde (debía {x.t.programada?.slice(0, 5)}, entró {x.t.real?.slice(0, 5)})</span>
-                  : <span><Coffee className="mr-1 inline h-3 w-3 text-destructive" />Descanso de {x.p.duracion} min ({x.p.minutos} de más)</span>}
-                {(x.t || x.p).justificado && <Badge variant="secondary">Justificado</Badge>}
-                {x.t && !x.t.justificado && <span className="ml-auto">{yaPedida(x.t.id) ? <Badge variant="outline">Revisión pedida</Badge>
-                  : <Button size="sm" variant="outline" onClick={() => setRevisar(x.t)}>Pedir revisión</Button>}</span>}
-              </div>
-            ))}
+            {[...new Set([...tard, ...paus].map((x) => x.empleado_id))].map((eid) => {
+              const ts = tard.filter((t) => t.empleado_id === eid), ps = paus.filter((p) => p.empleado_id === eid)
+              const items = [...ts.map((t) => ({ tipo: "tardanza" as const, ...t })), ...ps.map((p) => ({ tipo: "pausa" as const, ...p }))]
+              const sinHablar = items.filter((i) => !i.hablado_at && !i.justificado)
+              const ultHablado = items.filter((i) => i.hablado_at).sort((a, b) => b.hablado_at.localeCompare(a.hablado_at))[0]
+              const aRevisar = ts.find((t) => !t.justificado && !yaPedida(t.id))
+              return (
+                <div key={eid} className="flex flex-wrap items-center gap-2 p-2 text-sm">
+                  <span className="min-w-48 font-medium">{nombreDe(eid)}</span>
+                  <div className="flex flex-1 flex-wrap gap-1">
+                    {items.sort((a, b) => b.fecha.localeCompare(a.fecha)).map((i) => (
+                      <Badge key={i.tipo + i.id} variant={i.hablado_at || i.justificado ? "outline" : "secondary"} className="font-normal"
+                        title={i.tipo === "tardanza" ? `Debía ${i.programada?.slice(0, 5)}, entró ${i.real?.slice(0, 5)}` : `Descanso de ${i.duracion} min`}>
+                        {i.tipo === "tardanza" ? <Clock className="mr-1 h-3 w-3 text-destructive" /> : <Coffee className="mr-1 h-3 w-3 text-destructive" />}
+                        {i.fecha.slice(8)}/{i.fecha.slice(5, 7)} · {i.tipo === "tardanza" ? `${i.minutos}′ tarde` : `+${i.minutos}′`}
+                        {i.revision_at || pedidas.has(i.id) ? " · en revisión" : ""}
+                      </Badge>
+                    ))}
+                  </div>
+                  {sinHablar.length > 0
+                    ? <Button size="sm" onClick={() => seguir(sinHablar.map((i) => ({ tipo: i.tipo, id: i.id, empleado_id: eid })), "hablado")}>Ya lo hablé</Button>
+                    : ultHablado && <span className="text-xs text-primary">✓ Hablado {new Date(ultHablado.hablado_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })}{ultHablado.hablado_por ? ` · ${ultHablado.hablado_por.split(" ")[0]}` : ""}</span>}
+                  {aRevisar && <Button size="sm" variant="ghost" onClick={() => setRevisar(aRevisar)}>Pedir revisión</Button>}
+                </div>
+              )
+            })}
             {!al.isLoading && tard.length + paus.length === 0 && <p className="p-3 text-sm text-muted-foreground">Sin llegadas tarde ni descansos excedidos.</p>}
           </div>
         </div>
       </CardContent>
-      <RevisionTardanzaDialog t={revisar} nombre={revisar ? nombreDe(revisar.empleado_id) : ""} onClose={() => setRevisar(null)} onEnviado={(id) => setPedidas(new Set([...pedidas, id]))} />
+      <RevisionTardanzaDialog t={revisar} nombre={revisar ? nombreDe(revisar.empleado_id) : ""} onClose={() => setRevisar(null)} onEnviado={(id) => { setPedidas(new Set([...pedidas, id])); if (revisar) seguir([{ tipo: "tardanza", id, empleado_id: revisar.empleado_id }], "revision") }} />
       <AvisoAusenciaDialog empleados={empleados} empleadoId={aviso} yoId={yoId} onClose={() => setAviso(null)} />
     </Card>
   )
