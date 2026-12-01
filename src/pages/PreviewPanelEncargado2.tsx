@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { supabase } from "@/integrations/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { resumenDia, resumenPersona, fmtHoras, hm, PlanSem, TurnoSem, separarAusentes, porSucursal, ausenciaDel } from "@/lib/panelEncargadoSemana"
 import { PersonalDomingo } from "@/components/encargado/PersonalDomingo"
 import { EquiposEncargadosDialog } from "@/components/encargado/EquiposEncargadosDialog"
+import { HoyEnSucursal } from "@/components/encargado/HoyEnSucursal"
+import { MiEquipo } from "@/components/encargado/MiEquipo"
 import { toast } from "sonner"
 import { addDays, format, startOfWeek } from "date-fns"
 import { es } from "date-fns/locale"
@@ -35,6 +37,8 @@ const MOTIVOS = ["Ingreso", "Recambio por desgaste", "Rotura", "Pérdida", "Otro
 
 export default function PreviewPanelEncargado2() {
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get("tab") || "hoy"
   const [nombre, setNombre] = useState("")
   const [empleados, setEmpleados] = useState<Emp[]>([])
   const [ausencias, setAusencias] = useState<Aus[]>([])
@@ -168,8 +172,10 @@ export default function PreviewPanelEncargado2() {
   const accesos = [
     { t: "Carga de vacaciones", i: Calendar, u: "/rrhh/vacaciones" },
     { t: "Cambios de horario", i: Repeat, u: "/operaciones/fichero#cambios" },
-    { t: "Tareas pendientes", i: ClipboardList, u: "/operaciones/tareas" },
+    { t: "Tareas del día", i: ClipboardList, u: "/tareas" },
     { t: "Control de insumos", i: Package, u: "/admin/insumos" },
+    { t: "Recorrido de salón", i: Eye, u: "/rrhh/recorrido" },
+    { t: "Checklist", i: ClipboardList, u: "/rrhh/checklist" },
   ]
 
   const EncabezadoSucursal = ({ suc, personas }: { suc: string | null; personas: number }) => {
@@ -222,6 +228,16 @@ export default function PreviewPanelEncargado2() {
           </div>
         )}
 
+        <Tabs value={tab} onValueChange={(v) => setParams((p) => { p.set("tab", v); return p }, { replace: true })}>
+          <TabsList className="h-auto flex-wrap">
+            <TabsTrigger value="hoy">Hoy en sucursal</TabsTrigger>
+            <TabsTrigger value="semana">Semana y horarios</TabsTrigger>
+            <TabsTrigger value="salon">Salón e insumos</TabsTrigger>
+            <TabsTrigger value="equipo">Mi equipo</TabsTrigger>
+          </TabsList>
+          <TabsContent value="hoy"><HoyEnSucursal empleados={empleados} yoId={yoId} /></TabsContent>
+          <TabsContent value="equipo"><MiEquipo empleados={empleados} puestos={puestos} nomSuc={nomSuc} yoId={yoId} /></TabsContent>
+          <TabsContent value="semana" className="space-y-4">
         <Card className="border-2 border-primary/40">
           <CardHeader className="pb-2">
             <CardTitle className="flex flex-wrap items-center gap-2 text-lg">
@@ -456,6 +472,8 @@ export default function PreviewPanelEncargado2() {
           </CardContent>
         </Card>
 
+          </TabsContent>
+          <TabsContent value="salon">
         <div className="grid gap-4 lg:grid-cols-4">
           <Card className="border-primary/30">
             <CardHeader>
@@ -487,6 +505,8 @@ export default function PreviewPanelEncargado2() {
             </CardContent>
           </Card>
         </div>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <Dialog open={abierto} onOpenChange={setAbierto}>
