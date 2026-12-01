@@ -15513,6 +15513,10 @@ export type Database = {
           sucursal_id: string
         }[]
       }
+      panel_encargado_alertas: {
+        Args: { p_desde: string; p_gerente?: string }
+        Returns: Json
+      }
       panel_encargado_semana: {
         Args: { p_gerente?: string; p_semana: string }
         Returns: Json
