@@ -1,0 +1,2 @@
+ALTER TABLE public.solicitudes_generales DROP CONSTRAINT solicitudes_generales_tipo_solicitud_check;
+ALTER TABLE public.solicitudes_generales ADD CONSTRAINT solicitudes_generales_tipo_solicitud_check CHECK (tipo_solicitud = ANY (ARRAY['dia_medico','adelanto_sueldo','permiso','matrimonio','fallecimiento_familiar','nacimiento_hijo','examen_estudiantil','maternidad','paternidad','donacion_sangre','actividad_gremial','licencia_medica','dia_estudio','justificacion_inasistencia','elemento','cambio_horario','confirmacion_semana','aviso_ausencia']));
