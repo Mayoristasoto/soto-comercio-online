@@ -1,3 +1,4 @@
+import EncargadoInsumos from "./pages/EncargadoInsumos";
 import EncargadoInicio from "./pages/EncargadoInicio";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -346,6 +347,7 @@ const App = () => (
           <Route path="/preview-panel-encargado" element={<Navigate to="/panel-encargado" replace />} />
           <Route path="/preview-panel-encargado-2" element={<Navigate to="/panel-encargado" replace />} />
           <Route path="/encargado/ajustar-horarios" element={<EncargadoAjustarHorarios />} />
+          <Route path="/encargado/insumos" element={<EncargadoInsumos />} />
 
           
           {/* Generador de QR Demo (protegido) */}

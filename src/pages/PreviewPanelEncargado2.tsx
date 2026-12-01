@@ -173,7 +173,7 @@ export default function PreviewPanelEncargado2() {
     { t: "Carga de vacaciones", i: Calendar, u: "/rrhh/vacaciones" },
     { t: "Cambios de horario", i: Repeat, u: "/operaciones/fichero#cambios" },
     { t: "Tareas del día", i: ClipboardList, u: "/tareas" },
-    { t: "Control de insumos", i: Package, u: "/admin/insumos" },
+    { t: "Control de insumos", i: Package, u: "/encargado/insumos" },
     { t: "Recorrido de salón", i: Eye, u: "/rrhh/recorrido" },
     { t: "Checklist", i: ClipboardList, u: "/rrhh/checklist" },
   ]
