@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react"
-import { useOutletContext, useLocation } from "react-router-dom"
+import { useOutletContext, useLocation, useSearchParams } from "react-router-dom"
+import { Home, ClipboardList } from "lucide-react"
+import { CarteleraNovedades } from "@/components/employee/CarteleraNovedades"
+import { MisSolicitudesPortal } from "@/components/employee/MisSolicitudesPortal"
+import EmployeePuesto from "@/components/employee/EmployeePuesto"
+import MisRecibos from "@/pages/MisRecibos"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { 
@@ -52,6 +57,8 @@ export default function EmpleadoDashboard() {
   const { userInfo } = useOutletContext<{ userInfo: UserInfo }>()
   const { toast } = useToast()
   const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [puestoId, setPuestoId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeEntregasTab, setActiveEntregasTab] = useState("pendientes")
   const [debeCambiarPassword, setDebeCambiarPassword] = useState(false)
@@ -77,13 +84,14 @@ export default function EmpleadoDashboard() {
     try {
       const { data, error } = await supabase
         .from('empleados')
-        .select('debe_cambiar_password, debe_firmar_documentos_iniciales')
+        .select('debe_cambiar_password, debe_firmar_documentos_iniciales, puesto_id')
         .eq('id', userInfo.id)
         .single()
 
       if (error) throw error
       setDebeCambiarPassword(data?.debe_cambiar_password || false)
       setDebeFirmarDocumentos((data as any)?.debe_firmar_documentos_iniciales || false)
+      setPuestoId((data as any)?.puesto_id || null)
     } catch (error) {
       console.error('Error checking password change requirement:', error)
     }
@@ -185,13 +193,17 @@ export default function EmpleadoDashboard() {
           </p>
         </div>
 
+        <CarteleraNovedades />
         <OnboardingDashboardEnhanced />
       </div>
     )
   }
 
+  const seccion = searchParams.get("seccion") || "inicio"
+  const irA = (v: string) => setSearchParams((p) => { const n = new URLSearchParams(p); if (v === "inicio") n.delete("seccion"); else n.set("seccion", v); return n }, { replace: true })
+
   return (
-    <div className="p-6 space-y-6" data-tour="dashboard">
+    <div className="p-4 sm:p-6 space-y-6" data-tour="dashboard">
       {debeCambiarPassword && (
         <ForcedPasswordChange 
           empleadoId={userInfo.id}
@@ -205,260 +217,98 @@ export default function EmpleadoDashboard() {
           onAllDocumentsSigned={() => setDebeFirmarDocumentos(false)}
         />
       )}
-      {/* Header personalizado */}
       <div data-tour="sidebar">
-        <h1 className="text-3xl font-bold flex items-center space-x-2">
-          <User className="h-8 w-8 text-primary" />
-          <span>Mi Dashboard Personal</span>
+        <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
+          <User className="h-7 w-7 text-primary" />
+          Hola, {userInfo.nombre}
         </h1>
-        <p className="text-muted-foreground mt-2">
-          Bienvenido <strong>{userInfo.nombre} {userInfo.apellido}</strong>, aquí tienes un resumen personalizado de tu actividad
-        </p>
-        <div className="flex items-center space-x-2 mt-2">
-          <Badge variant="secondary">
-            {userInfo.rol === 'admin_rrhh' ? 'Administrador RRHH' : 
-             userInfo.rol === 'gerente_sucursal' ? 'Gerente de Sucursal' : 
-             userInfo.rol === 'lider_grupo' ? 'Líder de Grupo' : 'Empleado'}
-          </Badge>
-          <span className="text-sm text-muted-foreground">•</span>
-          <span className="text-sm text-muted-foreground">{userInfo.email}</span>
-        </div>
+        <p className="text-muted-foreground mt-1">Tu espacio personal en Mayorista Soto</p>
       </div>
 
-      {/* Guía Rápida para Empleados */}
-      <EmpleadoInstructivo 
-        empleadoNombre={userInfo.nombre}
-        empleadoApellido={userInfo.apellido}
-        empleadoEmail={userInfo.email}
-      />
+      <CarteleraNovedades />
 
-      <MisDocumentosIngreso empleadoId={userInfo.id} />
-      <MiPuntualidad empleadoId={userInfo.id} />
+      <Tabs value={seccion} onValueChange={irA}>
+        <TabsList className="flex flex-wrap h-auto justify-start gap-1">
+          <TabsTrigger value="inicio"><Home className="h-4 w-4 mr-1" />Inicio</TabsTrigger>
+          <TabsTrigger value="solicitudes"><ClipboardList className="h-4 w-4 mr-1" />Mis solicitudes</TabsTrigger>
+          <TabsTrigger value="puesto"><Briefcase className="h-4 w-4 mr-1" />Mi puesto y reglamento</TabsTrigger>
+          <TabsTrigger value="capacitaciones"><BookOpen className="h-4 w-4 mr-1" />Capacitaciones</TabsTrigger>
+          <TabsTrigger value="recibos"><FileText className="h-4 w-4 mr-1" />Recibos de sueldo</TabsTrigger>
+        </TabsList>
 
-      {/* Permisos y Accesos Detallados */}
-      <EmpleadoPermisosDemo />
-
-      {/* Tarjetas de estadísticas personales */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="hover-scale">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Mis Tareas</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.tareas}</p>
-              </div>
-              <CheckCircle2 className="h-8 w-8 text-blue-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-scale">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Capacitaciones</p>
-                <p className="text-2xl font-bold text-green-600">{stats.capacitaciones}</p>
-              </div>
-              <BookOpen className="h-8 w-8 text-green-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-scale">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Documentos</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.documentos}</p>
-              </div>
-              <FileText className="h-8 w-8 text-purple-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-scale">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Mis Puntos</p>
-                <p className="text-2xl font-bold text-yellow-600">{stats.puntos}</p>
-              </div>
-              <Trophy className="h-8 w-8 text-yellow-600" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Sección de Próximos Eventos */}
-      <Card className="animate-fade-in mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Calendar className="h-5 w-5 text-primary" />
-            <span>Próximos Eventos del Equipo</span>
-          </CardTitle>
-          <CardDescription>
-            Cumpleaños, aniversarios y vencimientos de capacitaciones de todos los empleados
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EventCards employeeId={userInfo.id} />
-        </CardContent>
-      </Card>
-
-      {/* Secciones principales del dashboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Sección: Mis Tareas */}
-        <Card className="animate-fade-in" data-tour="tareas">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <CheckCircle2 className="h-5 w-5 text-blue-600" />
-              <span>Mis Tareas Asignadas</span>
-            </CardTitle>
-            <CardDescription>
-              Gestiona y actualiza el estado de tus tareas pendientes
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmployeeTasks 
-              empleadoId={userInfo.id} 
-              onTasksUpdate={loadDashboardData}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Sección: Mis Capacitaciones */}
-        <Card className="animate-fade-in" data-tour="capacitaciones">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <BookOpen className="h-5 w-5 text-green-600" />
-              <span>Mis Capacitaciones</span>
-            </CardTitle>
-            <CardDescription>
-              Accede a tus capacitaciones y materiales de estudio
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmployeeTrainings empleadoId={userInfo.id} />
-          </CardContent>
-        </Card>
-
-        {/* Sección: Documentos Asignados */}
-        <Card className="animate-fade-in" data-tour="documentos">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <FileText className="h-5 w-5 text-purple-600" />
-              <span>Mis Documentos</span>
-            </CardTitle>
-            <CardDescription>
-              Revisa y confirma lectura de documentos asignados
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmployeeDocuments empleadoId={userInfo.id} />
-          </CardContent>
-        </Card>
-
-        {/* Sección: Mis Logros y Medallas */}
-        <Card className="animate-fade-in">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Award className="h-5 w-5 text-yellow-600" />
-              <span>Mis Logros y Reconocimientos</span>
-            </CardTitle>
-            <CardDescription>
-              Galería personal de medallas y reconocimientos obtenidos
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <EmployeeBadges empleadoId={userInfo.id} />
-          </CardContent>
-        </Card>
-
-        {/* Sección: Mis Calificaciones */}
-        <Card className="animate-fade-in lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Star className="h-5 w-5 text-yellow-500" />
-              <span>Mis Calificaciones de Clientes</span>
-            </CardTitle>
-            <CardDescription>
-              Visualiza las calificaciones que los clientes te han dado
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CalificacionesEmpleado empleadoId={userInfo.id} />
-          </CardContent>
-        </Card>
-
-        {/* Sección: Vacaciones */}
-        <Card className="animate-fade-in" data-tour="vacaciones">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Calendar className="h-5 w-5 text-cyan-600" />
-              <span>Mis Vacaciones</span>
-            </CardTitle>
-            <CardDescription>
-              Acceso rápido al sistema de vacaciones
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-center py-6">
-            <Button 
-              onClick={() => window.location.href = '/vacaciones'}
-              variant="outline"
-              className="w-full"
-            >
-              <Calendar className="h-4 w-4 mr-2" />
-              Ir a Vacaciones
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Sección: Entregas de Elementos */}
-        <Card id="entregas-section" className="animate-fade-in lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Package className="h-5 w-5 text-orange-600" />
-              <span>Mis Entregas de Elementos</span>
-            </CardTitle>
-            <CardDescription>
-              Confirma la recepción de elementos entregados y consulta tu historial
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs value={activeEntregasTab} onValueChange={setActiveEntregasTab}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="pendientes">Pendientes de Confirmar</TabsTrigger>
-                <TabsTrigger value="historial">Historial</TabsTrigger>
-              </TabsList>
-              <TabsContent value="pendientes">
-                <ConfirmarEntregas />
-              </TabsContent>
-              <TabsContent value="historial">
-                <HistorialEntregas />
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Mensaje de desarrollo */}
-      <Card className="border-dashed border-2 border-muted-foreground/25">
-        <CardContent className="p-6 text-center">
-          <div className="flex items-center justify-center space-x-2 text-muted-foreground">
-            <Target className="h-5 w-5" />
-            <span className="font-medium">Dashboard de Empleado - Arquitectura Implementada</span>
+        <TabsContent value="inicio" className="space-y-6 mt-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { k: "solicitudes", t: "Mis solicitudes", d: "Vacaciones, adelantos y uniforme", I: ClipboardList },
+              { k: "puesto", t: "Mi puesto y reglamento", d: "Manual y reglamento interno", I: Briefcase },
+              { k: "capacitaciones", t: "Capacitaciones", d: `${stats.capacitaciones} asignadas`, I: BookOpen },
+              { k: "recibos", t: "Recibos de sueldo", d: "Ver y descargar", I: FileText },
+            ].map(({ k, t, d, I }) => (
+              <button key={k} onClick={() => irA(k)} className="text-left rounded-xl border bg-card p-4 hover:border-primary hover:shadow-sm transition">
+                <I className="h-6 w-6 text-primary mb-2" />
+                <p className="font-semibold leading-tight">{t}</p>
+                <p className="text-xs text-muted-foreground mt-1">{d}</p>
+              </button>
+            ))}
           </div>
-          <p className="text-sm text-muted-foreground mt-2">
-            Base de datos segura configurada con políticas RLS ✓ | 
-            Restricciones de acceso por empleado ✓ | 
-            Estructura modular escalable ✓
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            🔒 <strong>Seguridad:</strong> Cada empleado solo puede acceder a su propia información personal
-          </p>
-        </CardContent>
-        </Card>
+          <MisDocumentosIngreso empleadoId={userInfo.id} />
+          <MiPuntualidad empleadoId={userInfo.id} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card data-tour="tareas">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-primary" />Mis tareas</CardTitle>
+                <CardDescription>Tareas asignadas y su estado</CardDescription>
+              </CardHeader>
+              <CardContent><EmployeeTasks empleadoId={userInfo.id} /></CardContent>
+            </Card>
+            <Card id="entregas-section">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Package className="h-5 w-5 text-primary" />Mis entregas de elementos</CardTitle>
+                <CardDescription>Confirmá lo que recibiste</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Tabs value={activeEntregasTab} onValueChange={setActiveEntregasTab}>
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="pendientes">Pendientes</TabsTrigger>
+                    <TabsTrigger value="historial">Historial</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="pendientes"><ConfirmarEntregas /></TabsContent>
+                  <TabsContent value="historial"><HistorialEntregas /></TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
 
+        <TabsContent value="solicitudes" className="mt-4">
+          <MisSolicitudesPortal empleadoId={userInfo.id} />
+        </TabsContent>
+
+        <TabsContent value="puesto" className="space-y-6 mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-primary" />Reglamento interno y documentos</CardTitle>
+              <CardDescription>Leé y confirmá la lectura de los documentos asignados</CardDescription>
+            </CardHeader>
+            <CardContent><EmployeeDocuments empleadoId={userInfo.id} /></CardContent>
+          </Card>
+          <EmployeePuesto empleado={{ id: userInfo.id, nombre: userInfo.nombre, apellido: userInfo.apellido, puesto_id: puestoId || undefined }} />
+        </TabsContent>
+
+        <TabsContent value="capacitaciones" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-primary" />Mis capacitaciones</CardTitle>
+              <CardDescription>Avanzá con los cursos asignados y rendí las evaluaciones</CardDescription>
+            </CardHeader>
+            <CardContent><EmployeeTrainings empleadoId={userInfo.id} /></CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="recibos" className="mt-4">
+          <MisRecibos />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

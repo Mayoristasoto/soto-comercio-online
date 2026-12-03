@@ -63,7 +63,7 @@ export default function MisRecibos() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold mb-2">Mis Recibos de Sueldo</h1>
         <p className="text-muted-foreground">
@@ -141,7 +141,7 @@ export default function MisRecibos() {
           ) : (
             <div className="text-center py-12">
               <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No hay recibos disponibles</p>
+              <p className="text-muted-foreground max-w-md mx-auto">Tus recibos de sueldo van a aparecer acá apenas RRHH cargue la liquidación del mes. Vas a poder verlos y descargarlos.</p>
             </div>
           )}
         </CardContent>

@@ -2236,6 +2236,66 @@ export type Database = {
           },
         ]
       }
+      cartelera_novedades: {
+        Row: {
+          activa: boolean
+          creado_por: string | null
+          created_at: string
+          enlace_texto: string | null
+          enlace_url: string | null
+          estilo: string
+          fecha_desde: string
+          fecha_hasta: string | null
+          id: string
+          mensaje: string
+          orden: number
+          sucursal_id: string | null
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activa?: boolean
+          creado_por?: string | null
+          created_at?: string
+          enlace_texto?: string | null
+          enlace_url?: string | null
+          estilo?: string
+          fecha_desde?: string
+          fecha_hasta?: string | null
+          id?: string
+          mensaje?: string
+          orden?: number
+          sucursal_id?: string | null
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          activa?: boolean
+          creado_por?: string | null
+          created_at?: string
+          enlace_texto?: string | null
+          enlace_url?: string | null
+          estilo?: string
+          fecha_desde?: string
+          fecha_hasta?: string | null
+          id?: string
+          mensaje?: string
+          orden?: number
+          sucursal_id?: string | null
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cartelera_novedades_sucursal_id_fkey"
+            columns: ["sucursal_id"]
+            isOneToOne: false
+            referencedRelation: "sucursales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categorias_justificacion_asistencia: {
         Row: {
           activa: boolean

@@ -96,3 +96,8 @@
 ## Notificaciones de solicitudes
 - [x] Aviso a RRHH en la campanita y por Telegram cuando un empleado pide adelanto, vacaciones, permisos, licencias, elementos o cambios de horario.
 - [ ] Sumar avisos por mail, WhatsApp y Discord (el usuario lo pidió para más adelante).
+
+## Portal del empleado
+- [x] Cartelera de novedades en el inicio, administrable desde Configuración → Cartelera de empleados.
+- [x] Secciones: Inicio, Mis solicitudes (vacaciones, adelanto/permiso, uniforme), Mi puesto y reglamento, Capacitaciones, Recibos.
+- [ ] Probar con una cuenta real de empleado (acá no se puede iniciar sesión).
