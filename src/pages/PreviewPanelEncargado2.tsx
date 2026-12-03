@@ -15,6 +15,7 @@ import { PersonalDomingo } from "@/components/encargado/PersonalDomingo"
 import { EquiposEncargadosDialog } from "@/components/encargado/EquiposEncargadosDialog"
 import { HoyEnSucursal } from "@/components/encargado/HoyEnSucursal"
 import { MiEquipo } from "@/components/encargado/MiEquipo"
+import { PedidosEpp } from "@/components/encargado/PedidosEpp"
 import { toast } from "sonner"
 import { addDays, format, startOfWeek } from "date-fns"
 import { es } from "date-fns/locale"
@@ -46,6 +47,7 @@ export default function PreviewPanelEncargado2() {
   const [abierto, setAbierto] = useState(false)
   const [form, setForm] = useState({ empleado: "none", elemento: "none", talle: "", cantidad: 1, motivo: "none", detalle: "" })
   const [enviando, setEnviando] = useState(false)
+  const [recargaPedidos, setRecargaPedidos] = useState(0)
   const [esRRHH, setEsRRHH] = useState(false)
   const [listo, setListo] = useState(false)
   const [sucursales, setSucursales] = useState<{ id: string; nombre: string }[]>([])
@@ -160,11 +162,12 @@ export default function PreviewPanelEncargado2() {
       fecha_solicitud: format(new Date(), "yyyy-MM-dd"),
       estado: "pendiente",
       descripcion: `${form.elemento}${form.talle ? ` talle ${form.talle}` : ""} x${form.cantidad}${motivo ? ` — ${motivo}` : ""}${form.detalle ? `. ${form.detalle}` : ""}`,
-      datos: { elemento: form.elemento, talle: form.talle, cantidad: form.cantidad, motivo, origen: "panel_encargado_2" },
+      datos: { elemento: form.elemento, talle: form.talle, cantidad: form.cantidad, motivo, origen: "panel_encargado_2", solicitado_por: yoId },
     })
     setEnviando(false)
     if (error) { toast.error(error.message); return }
     toast.success("Pedido enviado a RRHH")
+    setRecargaPedidos((n) => n + 1)
     setAbierto(false)
     setForm({ empleado: "none", elemento: "none", talle: "", cantidad: 1, motivo: "none", detalle: "" })
   }
@@ -474,34 +477,16 @@ export default function PreviewPanelEncargado2() {
 
           </TabsContent>
           <TabsContent value="salon">
-        <div className="grid gap-4 lg:grid-cols-4">
-          <Card className="border-primary/30">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Shirt className="h-5 w-5 text-secondary" /> Elementos personales</CardTitle>
-              <CardDescription>Pedí uniforme, calzado o EPP para alguien de tu equipo. Lo recibe RRHH.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button className="w-full" onClick={() => setAbierto(true)}>Nuevo pedido</Button>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-2">
-            <CardHeader><CardTitle className="text-base">Accesos rápidos</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <PedidosEpp gerente={verComo === "none" ? null : verComo} recarga={recargaPedidos} onNuevo={() => setAbierto(true)} />
+          <Card className="lg:col-span-3">
+            <CardHeader><CardTitle className="text-base">Accesos rápidos del salón</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-2 gap-2 md:grid-cols-6">
               {accesos.map((a) => (
                 <Button key={a.t} variant="outline" className="h-20 flex-col gap-1" onClick={() => navigate(a.u)}>
                   <a.i className="h-5 w-5 text-primary" /><span className="text-xs">{a.t}</span>
                 </Button>
               ))}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Bell className="h-4 w-4" /> Notificaciones <Badge variant="secondary">Próximamente</Badge></CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              <p>• Licencia médica de alguien con turno asignado</p>
-              <p>• RRHH aprobó o devolvió tu semana</p>
-              <p>• Pedido de elementos listo para entregar</p>
             </CardContent>
           </Card>
         </div>

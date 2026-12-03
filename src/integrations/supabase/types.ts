@@ -15551,6 +15551,11 @@ export type Database = {
         Args: { p_desde: string; p_gerente?: string }
         Returns: Json
       }
+      panel_encargado_marcar_entregado: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      panel_encargado_pedidos: { Args: { p_gerente?: string }; Returns: Json }
       panel_encargado_semana: {
         Args: { p_gerente?: string; p_semana: string }
         Returns: Json
