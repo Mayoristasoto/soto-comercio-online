@@ -54,6 +54,20 @@ export function useSidebarLinks(userRole: string | null) {
   const loadLinks = async () => {
     if (!userRole) return;
 
+    // El empleado solo ve su espacio personal: menú fijo y acotado a su función
+    if (userRole === 'empleado') {
+      const base = { descripcion: null, visible: true, parent_id: null, tipo: 'link' as const, children: [] };
+      setLinks([
+        { id: 'emp-inicio', nombre: 'Mi espacio', path: '/mi-dashboard', icon: 'Home', orden: 1, ...base },
+        { id: 'emp-sol', nombre: 'Mis solicitudes', path: '/mi-dashboard?seccion=solicitudes', icon: 'ClipboardCheck', orden: 2, ...base },
+        { id: 'emp-puesto', nombre: 'Mi puesto y reglamento', path: '/mi-dashboard?seccion=puesto', icon: 'Briefcase', orden: 3, ...base },
+        { id: 'emp-cap', nombre: 'Capacitaciones', path: '/mi-dashboard?seccion=capacitaciones', icon: 'BookOpen', orden: 4, ...base },
+        { id: 'emp-rec', nombre: 'Recibos de sueldo', path: '/mi-dashboard?seccion=recibos', icon: 'FileText', orden: 5, ...base },
+      ]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 

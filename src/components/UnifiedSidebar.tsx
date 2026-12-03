@@ -220,6 +220,9 @@ export function UnifiedSidebar({ userInfo }: UnifiedSidebarProps) {
     if (path.includes('#')) {
       return currentFullPath === path
     }
+    if (path.includes('?') || path === '/mi-dashboard') {
+      return `${location.pathname}${location.search}` === path
+    }
     // Si no tiene hash, comparar solo el pathname
     return location.pathname === path || location.pathname.startsWith(path + "/")
   }
@@ -303,6 +306,7 @@ export function UnifiedSidebar({ userInfo }: UnifiedSidebarProps) {
       </SidebarHeader>
 
       <SidebarContent>
+        {userInfo?.rol !== 'empleado' && (
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center justify-between">
             <span>Accesos rápidos</span>
@@ -357,6 +361,7 @@ export function UnifiedSidebar({ userInfo }: UnifiedSidebarProps) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        )}
 
         <AccesosRapidosDialog
           open={dialogAccesos}
