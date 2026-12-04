@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Users } from "lucide-react"
+import { Users, Printer } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { generarPlanillasCaja } from "@/utils/planillaCajaPDF"
 import { toast } from "sonner"
 import { AvisoAusenciaDialog } from "./AvisoAusenciaDialog"
 
@@ -25,6 +27,9 @@ export function MiEquipo({ empleados, puestos, nomSuc, yoId }: { empleados: Emp[
   const [titulo, setTitulo] = useState("")
   const [desc, setDesc] = useState("")
   const [enviando, setEnviando] = useState(false)
+  const [cajaAbierta, setCajaAbierta] = useState(false)
+  const [mesCaja, setMesCaja] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` })
+  const [selCaja, setSelCaja] = useState<Set<string>>(new Set())
   const lista = [...empleados].sort((a, b) => a.apellido.localeCompare(b.apellido))
 
   const guardar = async () => {
@@ -43,6 +48,7 @@ export function MiEquipo({ empleados, puestos, nomSuc, yoId }: { empleados: Emp[
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> Mi equipo</CardTitle>
+        <div className="pt-1"><Button size="sm" variant="outline" onClick={() => { setSelCaja(new Set(lista.map((e) => e.id))); setCajaAbierta(true) }}><Printer className="mr-1 h-4 w-4" /> Planillas de caja</Button></div>
         <CardDescription>{lista.length} personas. Podés dejar notas de hechos o felicitaciones y avisar ausencias; RRHH decide sanciones y licencias.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -77,6 +83,36 @@ export function MiEquipo({ empleados, puestos, nomSuc, yoId }: { empleados: Emp[
             <div className="space-y-1"><Label>Qué pasó</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
           </div>
           <DialogFooter><Button disabled={enviando} onClick={guardar}>Guardar nota</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={cajaAbierta} onOpenChange={setCajaAbierta}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Imprimir planillas de caja</DialogTitle>
+            <DialogDescription>Una hoja por persona con los días del mes, balance, firmas y observaciones.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1"><Label>Mes</Label><Input type="month" value={mesCaja} onChange={(e) => setMesCaja(e.target.value)} /></div>
+            <div className="flex items-center justify-between text-sm">
+              <span>{selCaja.size} seleccionadas</span>
+              <Button size="sm" variant="ghost" onClick={() => setSelCaja(selCaja.size === lista.length ? new Set() : new Set(lista.map((e) => e.id)))}>{selCaja.size === lista.length ? "Ninguna" : "Todas"}</Button>
+            </div>
+            <div className="divide-y rounded-md border">
+              {lista.map((e) => (
+                <label key={e.id} className="flex cursor-pointer items-center gap-2 p-2 text-sm">
+                  <Checkbox checked={selCaja.has(e.id)} onCheckedChange={(c) => { const n = new Set(selCaja); c ? n.add(e.id) : n.delete(e.id); setSelCaja(n) }} />
+                  {e.apellido}, {e.nombre}
+                </label>
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button disabled={selCaja.size === 0 || !mesCaja} onClick={() => {
+              const [a, m] = mesCaja.split("-").map(Number)
+              generarPlanillasCaja(lista.filter((e) => selCaja.has(e.id)).map((e) => `${e.nombre.split(" ")[0]} ${e.apellido.split(" ")[0]}`), a, m)
+              setCajaAbierta(false)
+            }}><Printer className="mr-1 h-4 w-4" /> Descargar PDF</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
       <AvisoAusenciaDialog empleados={lista} empleadoId={aviso} yoId={yoId} onClose={() => setAviso(null)} />
