@@ -174,7 +174,7 @@ export default function PreviewPanelEncargado2() {
 
   const accesos = [
     { t: "Carga de vacaciones", i: Calendar, u: "/rrhh/vacaciones" },
-    { t: "Cambios de horario", i: Repeat, u: "/operaciones/fichero#cambios" },
+    { t: "Cambios de horario", i: Repeat, u: "/encargado/ajustar-horarios" },
     { t: "Tareas del día", i: ClipboardList, u: "/tareas" },
     { t: "Control de insumos", i: Package, u: "/encargado/insumos" },
     { t: "Recorrido de salón", i: Eye, u: "/rrhh/recorrido" },
