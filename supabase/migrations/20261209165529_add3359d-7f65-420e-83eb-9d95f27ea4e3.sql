@@ -1,0 +1,2 @@
+ALTER TABLE public.domingo_config ADD COLUMN sucursales_sin_domingo uuid[] NOT NULL DEFAULT '{}';
+UPDATE public.domingo_config SET sucursales_sin_domingo = ARRAY['aa87ba5b-a727-4c2e-a49f-025fd338edbc']::uuid[] WHERE id = 1;

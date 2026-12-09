@@ -3520,6 +3520,7 @@ export type Database = {
           hora_limite: string
           horarios: NonNullable<Json>
           id: number
+          sucursales_sin_domingo: string[]
           umbral_seguidos: number
           updated_at: string
           updated_by: string | null
@@ -3531,6 +3532,7 @@ export type Database = {
           hora_limite?: string
           horarios?: NonNullable<Json>
           id?: number
+          sucursales_sin_domingo?: string[]
           umbral_seguidos?: number
           updated_at?: string
           updated_by?: string | null
@@ -3541,6 +3543,7 @@ export type Database = {
           hora_limite?: string
           horarios?: NonNullable<Json>
           id?: number
+          sucursales_sin_domingo?: string[]
           umbral_seguidos?: number
           updated_at?: string
           updated_by?: string | null

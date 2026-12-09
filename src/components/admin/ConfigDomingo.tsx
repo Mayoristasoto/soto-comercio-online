@@ -47,13 +47,18 @@ export default function ConfigDomingo() {
   const { data: guardada } = useQuery({
     queryKey: ["domingo-config"],
     queryFn: async () => {
-      const { data, error } = await db.from("domingo_config").select("dia_limite, hora_limite, horarios, umbral_seguidos, domingos_historial").eq("id", 1).maybeSingle()
+      const { data, error } = await db.from("domingo_config").select("dia_limite, hora_limite, horarios, umbral_seguidos, domingos_historial, sucursales_sin_domingo").eq("id", 1).maybeSingle()
       if (error) throw error
       return data ? ({ ...data, hora_limite: data.hora_limite.slice(0, 5), horarios: limpiar(data.horarios || []) } as DomingoConfig) : CONFIG_DOMINGO_DEFECTO
     },
   })
   useEffect(() => { if (guardada) setCfg(guardada) }, [guardada])
 
+  const { data: sucursales = [] } = useQuery({
+    queryKey: ["domingo-sucursales"],
+    queryFn: async () => ((await supabase.from("sucursales").select("id, nombre").eq("activa", true).order("nombre")).data || []) as { id: string; nombre: string }[],
+  })
+  const cerradas = cfg.sucursales_sin_domingo || []
   const valida = esDomingo(fecha)
   const { data: dia } = useQuery({
     queryKey: ["domingo-admin", fecha],
@@ -95,7 +100,7 @@ export default function ConfigDomingo() {
     const { data: u } = await supabase.auth.getUser()
     const { error } = await db.from("domingo_config").update({
       dia_limite: cfg.dia_limite, hora_limite: cfg.hora_limite, horarios: limpiar(cfg.horarios),
-      umbral_seguidos: cfg.umbral_seguidos, domingos_historial: cfg.domingos_historial, updated_at: new Date().toISOString(), updated_by: u.user?.id || null,
+      umbral_seguidos: cfg.umbral_seguidos, domingos_historial: cfg.domingos_historial, sucursales_sin_domingo: cfg.sucursales_sin_domingo || [], updated_at: new Date().toISOString(), updated_by: u.user?.id || null,
     }).eq("id", 1)
     if (error) { toast.error(error.message); return }
     toast.success("Configuración del domingo guardada"); refrescar()
@@ -158,6 +163,19 @@ export default function ConfigDomingo() {
           <div className="space-y-2">
             <Label>Horarios habilitados para los domingos</Label>
             <EditorFranjas valor={cfg.horarios} onChange={(h) => setCfg({ ...cfg, horarios: h })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Sucursales que no abren los domingos</Label>
+            <p className="text-xs text-muted-foreground">Su personal les aparece a todos los encargados como disponible para convocar, así no queda afuera.</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {sucursales.map((s) => (
+                <div key={s.id} className="flex items-center gap-2">
+                  <Switch id={`dom-suc-${s.id}`} checked={cerradas.includes(s.id)}
+                    onCheckedChange={(v) => setCfg({ ...cfg, sucursales_sin_domingo: v ? [...cerradas, s.id] : cerradas.filter((x) => x !== s.id) })} />
+                  <Label htmlFor={`dom-suc-${s.id}`} className="font-normal">{s.nombre}</Label>
+                </div>
+              ))}
+            </div>
           </div>
           <Button onClick={guardarGeneral}>Guardar configuración</Button>
         </CardContent>

@@ -41,7 +41,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
     queryKey: ["domingo", fecha, yoId],
     queryFn: async () => {
       const [cfg, fec, per, mot, conf, hist, prev, pool] = await Promise.all([
-        db.from("domingo_config").select("dia_limite, hora_limite, horarios, umbral_seguidos, domingos_historial").eq("id", 1).maybeSingle(),
+        db.from("domingo_config").select("dia_limite, hora_limite, horarios, umbral_seguidos, domingos_historial, sucursales_sin_domingo").eq("id", 1).maybeSingle(),
         db.from("domingo_fechas").select("fecha, abre, horarios, nota").eq("fecha", fecha).maybeSingle(),
         db.from("domingo_personal").select("id, empleado_id, hora_entrada, hora_salida, estado, comentario_rrhh, cargado_por, sucursal_id").eq("fecha", fecha),
         db.from("domingo_no_convocados").select("id, empleado_id, motivo, detalle, cargado_por").eq("fecha", fecha),
@@ -96,15 +96,20 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
   const porApellido = <T extends { apellido: string }>(l: T[]) => [...l].sort((a, b) => a.apellido.localeCompare(b.apellido))
   const propiosIds = useMemo(() => new Set(empleados.map((e) => e.id)), [empleados])
   const filas = porApellido(empleados).map((e) => armar(e, true, ausentes[e.id] || pool.find((p) => p.id === e.id)?.ausencia))
-  const otros = porApellido(pool.filter((p) => !propiosIds.has(p.id))).map((p) => ({ ...armar(p, false, p.ausencia), sucursal: p.sucursal || "Sin sucursal" }))
+  // Personal de sucursales que no abren los domingos: disponible para cualquier encargado, siempre a la vista.
+  const sinDomingo = new Set(cfg.sucursales_sin_domingo || [])
+  const todosOtros = porApellido(pool.filter((p) => !propiosIds.has(p.id))).map((p) => ({ ...armar(p, false, p.ausencia), sucursal: p.sucursal || "Sin sucursal", libre: !!p.sucursal_id && sinDomingo.has(p.sucursal_id) }))
+  const disponibles = todosOtros.filter((o) => o.libre)
+  const otros = todosOtros.filter((o) => !o.libre)
   const otrosPorSucursal = Array.from(new Set(otros.map((o) => o.sucursal))).sort().map((s) => ({ sucursal: s, filas: otros.filter((o) => o.sucursal === s) }))
 
   const visibles = mostrar ? filas.filter((f) => mostrar.has(f.e.id)) : filas
   const bloqueado = !esRRHH && !!miConf
   const convocados = esRRHH ? (data?.filas.length || 0) : (data?.filas || []).filter((f) => f.cargado_por === yoId).length
   const pedidosAfuera = otros.filter((o) => o.turno && o.turno.cargado_por === yoId).length
+  const pedidosTotalAfuera = todosOtros.filter((o) => o.turno && o.turno.cargado_por === yoId).length
   const faltanMotivos = filas.filter((f) => f.senal === "falta_motivo").length
-  const conDescanso = [...filas, ...otros].filter((f) => f.senal === "descanso" && (esRRHH || f.propio || f.turno?.cargado_por === yoId)).length
+  const conDescanso = [...filas, ...todosOtros].filter((f) => f.senal === "descanso" && (esRRHH || f.propio || f.turno?.cargado_por === yoId)).length
   const sinConvocarAfuera = otros.filter((o) => o.senal === "falta_motivo").length
   const otrosAbierto = verOtros || pedidosAfuera > 0
 
@@ -159,7 +164,8 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
 
   const textoLimite = limiteEnTexto(limite)
 
-  const renglon = ({ e, propio, turno, motivo, otrosMotivos, trabajados, ausente, racha, senal, editable }: ReturnType<typeof armar>) => {
+  const renglon = ({ e, propio, turno, motivo, otrosMotivos, trabajados, ausente, racha, senal, editable, libre }: ReturnType<typeof armar> & { libre?: boolean; sucursal?: string }) => {
+    const sinNadie = !!libre && !turno && !ausente && senal !== "falta_motivo"
     const actual = turno ? clave(turno.hora_entrada, turno.hora_salida) : "none"
     const opciones = franjas.map((f) => clave(f.desde, f.hasta))
     if (turno && !opciones.includes(actual)) opciones.push(actual)
@@ -185,6 +191,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
         <div className="flex flex-wrap items-center gap-2">
           {senal === "descanso" && <Badge variant="destructive" className="gap-1"><BedDouble className="h-3 w-3" /> Viene fichando {racha} domingos seguidos: necesita descanso</Badge>}
           {senal === "falta_motivo" && <Badge variant="outline" className="gap-1 border-accent text-accent"><HelpCircle className="h-3 w-3" /> Nadie la está convocando, ¿hay algún motivo?</Badge>}
+          {sinNadie && <Badge variant="outline" className="gap-1 border-accent text-accent"><HelpCircle className="h-3 w-3" /> Disponible: todavía nadie la convocó</Badge>}
           {deOtro && <Badge variant="secondary">La pidió {nomPersona(turno!.cargado_por)} para {nomSuc(turno!.sucursal_id)}</Badge>}
           {esRRHH && turno && <Badge variant="secondary">{nomSuc(turno.sucursal_id)} · cargó {nomPersona(turno.cargado_por)}</Badge>}
           {turno?.estado === "ajuste_pedido" && <Badge variant="destructive">RRHH pide ajuste: {turno.comentario_rrhh}</Badge>}
@@ -249,6 +256,14 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
             </div>
           </div>
 
+          {disponibles.length > 0 && (
+            <div>
+              <div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Disponibles para cualquier sucursal</div>
+              <div className="divide-y rounded-md border border-accent/40">{disponibles.map(renglon)}</div>
+              <p className="mt-1 text-xs text-muted-foreground">Su sucursal ({Array.from(new Set(disponibles.map((d) => d.sucursal))).join(", ")}) no abre los domingos: tenelos en cuenta para que no queden afuera.</p>
+            </div>
+          )}
+
           {otros.length > 0 && (
             <div>
               <Button variant="ghost" size="sm" className="gap-1 px-1" aria-expanded={otrosAbierto} onClick={() => setVerOtros(!otrosAbierto)}>
@@ -274,7 +289,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {},
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm">
               <span className="font-semibold">{convocados}</span> {esRRHH ? "convocados en total" : "convocados por vos"}
-              {pedidosAfuera > 0 && !esRRHH && <span className="text-muted-foreground"> ({pedidosAfuera} de otra sucursal)</span>}
+              {pedidosTotalAfuera > 0 && !esRRHH && <span className="text-muted-foreground"> ({pedidosTotalAfuera} de otra sucursal)</span>}
               {conDescanso > 0 && <span className="text-destructive"> · {conDescanso} con {cfg.umbral_seguidos}+ domingos seguidos</span>}
               {faltanMotivos > 0 && <span className="text-accent"> · {faltanMotivos} de tu equipo sin motivo</span>}
             </span>

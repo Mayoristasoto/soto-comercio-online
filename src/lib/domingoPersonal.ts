@@ -9,6 +9,8 @@ export type DomingoConfig = {
   horarios: Franja[]
   umbral_seguidos: number
   domingos_historial: number
+  /** Sucursales que no abren los domingos: su personal queda disponible para todas las demás. */
+  sucursales_sin_domingo?: string[]
 }
 export type DomingoFecha = { fecha: string; abre: boolean; horarios: Franja[] | null; nota: string | null }
 export type EstadoPlazo = "confirmado" | "en_plazo" | "vence_hoy" | "vencido"
