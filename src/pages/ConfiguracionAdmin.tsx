@@ -33,6 +33,7 @@ import ConfigAutogestion from "@/components/admin/ConfigAutogestion"
 import ConfigTelegramAccesos from "@/components/admin/ConfigTelegramAccesos"
 import ConfigTiposAvisos from "@/components/admin/ConfigTiposAvisos"
 import ConfigCartelera from "@/components/admin/ConfigCartelera"
+import ConfigDomingo from "@/components/admin/ConfigDomingo"
 
 type TabId =
   | "fichero"
@@ -49,6 +50,7 @@ type TabId =
   | "telegram"
   | "avisos"
   | "cartelera"
+  | "domingo"
 
 const GRUPOS: { titulo: string; items: { id: TabId; label: string; icon: any }[] }[] = [
   {
@@ -69,6 +71,7 @@ const GRUPOS: { titulo: string; items: { id: TabId; label: string; icon: any }[]
       { id: "activaciones", label: "Activaciones (reglamento, avisos)", icon: ShieldCheck },
       { id: "avisos", label: "Tipos de avisos", icon: Send },
       { id: "cartelera", label: "Cartelera de empleados", icon: Send },
+      { id: "domingo", label: "Personal del domingo", icon: Settings },
     ],
   },
   {
@@ -246,6 +249,7 @@ export default function Configuracion() {
           {tab === "telegram" && <ConfigTelegramAccesos />}
           {tab === "avisos" && <ConfigTiposAvisos />}
           {tab === "cartelera" && <ConfigCartelera />}
+          {tab === "domingo" && <ConfigDomingo />}
 
           {tab === "comercial" && <SistemaComercialConfig />}
 

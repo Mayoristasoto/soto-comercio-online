@@ -3513,6 +3513,182 @@ export type Database = {
           },
         ]
       }
+      domingo_config: {
+        Row: {
+          dia_limite: number
+          domingos_historial: number
+          hora_limite: string
+          horarios: NonNullable<Json>
+          id: number
+          umbral_seguidos: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dia_limite?: number
+          domingos_historial?: number
+          hora_limite?: string
+          horarios?: NonNullable<Json>
+          id?: number
+          umbral_seguidos?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          dia_limite?: number
+          domingos_historial?: number
+          hora_limite?: string
+          horarios?: NonNullable<Json>
+          id?: number
+          umbral_seguidos?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      domingo_confirmaciones: {
+        Row: {
+          confirmado_at: string
+          encargado_id: string
+          fecha: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmado_at?: string
+          encargado_id: string
+          fecha: string
+          id?: string
+        }
+        Update: {
+          confirmado_at?: string
+          encargado_id?: string
+          fecha?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domingo_confirmaciones_encargado_id_fkey"
+            columns: ["encargado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_confirmaciones_encargado_id_fkey"
+            columns: ["encargado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_basic"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_confirmaciones_encargado_id_fkey"
+            columns: ["encargado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_carga_trabajo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_confirmaciones_encargado_id_fkey"
+            columns: ["encargado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_payroll_completo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      domingo_fechas: {
+        Row: {
+          abre: boolean
+          fecha: string
+          horarios: Json | null
+          nota: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          abre?: boolean
+          fecha: string
+          horarios?: Json | null
+          nota?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          abre?: boolean
+          fecha?: string
+          horarios?: Json | null
+          nota?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      domingo_no_convocados: {
+        Row: {
+          cargado_por: string | null
+          created_at: string
+          detalle: string | null
+          empleado_id: string
+          fecha: string
+          id: string
+          motivo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cargado_por?: string | null
+          created_at?: string
+          detalle?: string | null
+          empleado_id: string
+          fecha: string
+          id?: string
+          motivo: string
+          updated_at?: string
+        }
+        Update: {
+          cargado_por?: string | null
+          created_at?: string
+          detalle?: string | null
+          empleado_id?: string
+          fecha?: string
+          id?: string
+          motivo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domingo_no_convocados_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_no_convocados_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_basic"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_no_convocados_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_carga_trabajo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_no_convocados_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados_payroll_completo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       domingo_personal: {
         Row: {
           cargado_por: string | null
@@ -14713,6 +14889,13 @@ export type Database = {
           tipo: string
           titulo: string
           url_archivo: string
+        }[]
+      }
+      domingo_historial: {
+        Args: { p_fecha: string; p_semanas?: number }
+        Returns: {
+          empleado_id: string
+          fecha: string
         }[]
       }
       empleado_activo_por_texto: { Args: { p_id: string }; Returns: boolean }

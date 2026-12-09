@@ -101,3 +101,9 @@
 - [x] Cartelera de novedades en el inicio, administrable desde Configuración → Cartelera de empleados.
 - [x] Secciones: Inicio, Mis solicitudes (vacaciones, adelanto/permiso, uniforme), Mi puesto y reglamento, Capacitaciones, Recibos.
 - [ ] Probar con una cuenta real de empleado (acá no se puede iniciar sesión).
+
+## Confirmación del personal del domingo
+- [x] RRHH configura día/hora límite, horarios habilitados (generales y por domingo) y umbral de domingos seguidos.
+- [x] Panel del encargado: historial de domingos por persona, aviso de descanso, motivo de no convocados y confirmación con plazo; 9 pruebas de reglas.
+- [ ] Ver el flujo con sesión real de encargado y de RRHH: Supabase externo no permite iniciar sesión desde acá.
+- [ ] Los turnos del domingo todavía no alimentan kiosco ni tardanzas.
