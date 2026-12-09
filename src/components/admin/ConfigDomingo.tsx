@@ -59,22 +59,24 @@ export default function ConfigDomingo() {
     queryKey: ["domingo-admin", fecha],
     enabled: valida,
     queryFn: async () => {
-      const [fec, per, mot, conf, enc, emp, hist] = await Promise.all([
+      const [fec, per, mot, conf, enc, emp, hist, suc] = await Promise.all([
         db.from("domingo_fechas").select("fecha, abre, horarios, nota").eq("fecha", fecha).maybeSingle(),
-        db.from("domingo_personal").select("empleado_id, hora_entrada, hora_salida, cargado_por").eq("fecha", fecha).order("hora_entrada"),
+        db.from("domingo_personal").select("empleado_id, hora_entrada, hora_salida, cargado_por, sucursal_id").eq("fecha", fecha).order("hora_entrada"),
         db.from("domingo_no_convocados").select("empleado_id, motivo, detalle, cargado_por").eq("fecha", fecha),
         db.from("domingo_confirmaciones").select("encargado_id, confirmado_at").eq("fecha", fecha),
         db.from("empleados").select("id, nombre, apellido").eq("rol", "gerente_sucursal").eq("activo", true).order("apellido"),
         db.from("empleados").select("id, nombre, apellido").eq("activo", true),
         db.rpc("domingo_historial", { p_fecha: fecha, p_semanas: 12 }),
+        db.from("sucursales").select("id, nombre"),
       ])
-      const error = fec.error || per.error || mot.error || conf.error || enc.error || emp.error || hist.error
+      const error = fec.error || per.error || mot.error || conf.error || enc.error || emp.error || hist.error || suc.error
       if (error) throw error
       const trabajados: Record<string, string[]> = {}
       for (const h of (hist.data || []) as { empleado_id: string; fecha: string }[]) (trabajados[h.empleado_id] ||= []).push(h.fecha)
       return {
         fec: (fec.data || null) as DomingoFecha | null, per: per.data || [], mot: mot.data || [], conf: conf.data || [],
         enc: enc.data || [], nombres: Object.fromEntries((emp.data || []).map((e: any) => [e.id, `${e.apellido}, ${e.nombre}`])) as Record<string, string>, trabajados,
+        sucursales: Object.fromEntries((suc.data || []).map((x: any) => [x.id, x.nombre])) as Record<string, string>,
       }
     },
   })
@@ -222,7 +224,7 @@ export default function ConfigDomingo() {
                         <span className="font-medium">{nom(p.empleado_id)}</span>
                         <span>{p.hora_entrada.slice(0, 5)}–{p.hora_salida.slice(0, 5)}</span>
                         {racha >= cfg.umbral_seguidos && <Badge variant="destructive" className="gap-1"><BedDouble className="h-3 w-3" /> {racha} domingos seguidos</Badge>}
-                        <span className="text-xs text-muted-foreground">cargó {nom(p.cargado_por)}</span>
+                        <span className="text-xs text-muted-foreground">{p.sucursal_id && dia!.sucursales[p.sucursal_id] ? `para ${dia!.sucursales[p.sucursal_id]} · ` : ""}cargó {nom(p.cargado_por)}</span>
                       </div>
                     )
                   })}
@@ -230,8 +232,8 @@ export default function ConfigDomingo() {
                 <div className="space-y-1">
                   <h3 className="font-semibold">No convocados con motivo ({dia?.mot.length || 0})</h3>
                   {(dia?.mot || []).length === 0 && <p className="text-sm text-muted-foreground">Sin motivos cargados.</p>}
-                  {(dia?.mot || []).map((m: any) => (
-                    <div key={m.empleado_id} className="text-sm">
+                  {(dia?.mot || []).map((m: any, i: number) => (
+                    <div key={i} className="text-sm">
                       <span className="font-medium">{nom(m.empleado_id)}</span>: {m.motivo}{m.detalle ? ` — ${m.detalle}` : ""}
                       <span className="text-xs text-muted-foreground"> · anotó {nom(m.cargado_por)}</span>
                     </div>

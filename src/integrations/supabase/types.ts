@@ -3701,6 +3701,7 @@ export type Database = {
           hora_salida: string
           id: string
           observaciones: string | null
+          sucursal_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -3715,6 +3716,7 @@ export type Database = {
           hora_salida: string
           id?: string
           observaciones?: string | null
+          sucursal_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -3728,6 +3730,7 @@ export type Database = {
           hora_salida?: string
           id?: string
           observaciones?: string | null
+          sucursal_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -3757,6 +3760,13 @@ export type Database = {
             columns: ["empleado_id"]
             isOneToOne: false
             referencedRelation: "empleados_payroll_completo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domingo_personal_sucursal_id_fkey"
+            columns: ["sucursal_id"]
+            isOneToOne: false
+            referencedRelation: "sucursales"
             referencedColumns: ["id"]
           },
         ]
@@ -14890,6 +14900,21 @@ export type Database = {
           titulo: string
           url_archivo: string
         }[]
+      }
+      domingo_empleados: {
+        Args: { p_fecha: string }
+        Returns: {
+          apellido: string
+          ausencia: string
+          id: string
+          nombre: string
+          sucursal: string
+          sucursal_id: string
+        }[]
+      }
+      domingo_es_encargado: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       domingo_historial: {
         Args: { p_fecha: string; p_semanas?: number }
