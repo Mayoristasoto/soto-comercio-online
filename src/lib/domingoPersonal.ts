@@ -93,11 +93,29 @@ export function estadoPlazo(domingo: string, cfg: Pick<DomingoConfig, "dia_limit
 export function senalDomingo(p: {
   trabajados: string[]; fecha: string; umbral: number; ventana: number
   convocado: boolean; ausente: boolean; tieneMotivo: boolean
+  /** Domingos anteriores en los que fue convocada, haya fichado o no. */
+  convocadosAntes?: string[]
 }): Senal {
   if (p.convocado) return rachaDomingos(p.trabajados, p.fecha) >= p.umbral ? "descanso" : "ok"
   if (p.ausente || p.tieneMotivo) return "ok"
   const ventana = Math.max(p.ventana, p.umbral)
   const anteriores = new Set(domingosAnteriores(p.fecha, ventana))
-  const vinoAlguna = p.trabajados.some((d) => anteriores.has(d))
-  return vinoAlguna && domingosSinVenir(p.trabajados, p.fecha, ventana) >= p.umbral ? "falta_motivo" : "ok"
+  // Cuenta como "tenida en cuenta" si fichó o si estaba convocada ese domingo.
+  const considerados = [...p.trabajados, ...(p.convocadosAntes || [])]
+  const vinoAlguna = considerados.some((d) => anteriores.has(d))
+  return vinoAlguna && domingosSinVenir(considerados, p.fecha, ventana) >= p.umbral ? "falta_motivo" : "ok"
+}
+
+const ZONA = "America/Argentina/Buenos_Aires"
+/** Hora argentina de un instante, sin depender de la zona del navegador: "10/12 18:00". */
+export function fechaHoraArg(d: Date | string): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(d)).map((x) => [x.type, x.value]))
+  return `${p.day}/${p.month} ${p.hour}:${p.minute}`
+}
+/** "jueves 10/12 a las 18:00" en hora argentina. */
+export function limiteEnTexto(d: Date): string {
+  const dia = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "long" }).format(d)
+  const [f, h] = fechaHoraArg(d).split(" ")
+  return `${dia} ${f} a las ${h}`
 }

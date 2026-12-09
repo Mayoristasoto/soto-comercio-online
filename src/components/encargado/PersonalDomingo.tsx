@@ -11,7 +11,7 @@ import { BedDouble, CheckCircle2, Clock, HelpCircle, Sun, TriangleAlert } from "
 import { cn } from "@/lib/utils"
 import {
   CONFIG_DOMINGO_DEFECTO, MOTIVOS_NO_CONVOCADO, domingosAnteriores, estadoPlazo, franjasDelDomingo,
-  limiteConfirmacion, rachaDomingos, senalDomingo, type DomingoConfig, type DomingoFecha,
+  fechaHoraArg, limiteConfirmacion, limiteEnTexto, rachaDomingos, senalDomingo, sumarDias, type DomingoConfig, type DomingoFecha,
 } from "@/lib/domingoPersonal"
 
 type Fila = { id: string; empleado_id: string; hora_entrada: string; hora_salida: string; estado: string; comentario_rrhh: string | null }
@@ -24,33 +24,38 @@ type Props = {
   esRRHH: boolean
   /** Personas de vacaciones o licencia ese domingo: no se convocan ni se les pide motivo. */
   ausentes?: Record<string, string>
+  /** Si se filtra por sucursal, qué personas se muestran; la confirmación siempre mira a todo el equipo. */
+  mostrar?: Set<string>
 }
 
 const db = supabase as any
 const clave = (d: string, h: string) => `${d.slice(0, 5)}-${h.slice(0, 5)}`
 const corta = (f: string) => `${f.slice(8)}/${f.slice(5, 7)}`
 
-export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} }: Props) {
+export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {}, mostrar }: Props) {
   const qc = useQueryClient()
   const { data, isLoading } = useQuery({
     queryKey: ["domingo", fecha, yoId],
     queryFn: async () => {
-      const [cfg, fec, per, mot, conf, hist] = await Promise.all([
+      const [cfg, fec, per, mot, conf, hist, prev] = await Promise.all([
         db.from("domingo_config").select("dia_limite, hora_limite, horarios, umbral_seguidos, domingos_historial").eq("id", 1).maybeSingle(),
         db.from("domingo_fechas").select("fecha, abre, horarios, nota").eq("fecha", fecha).maybeSingle(),
         db.from("domingo_personal").select("id, empleado_id, hora_entrada, hora_salida, estado, comentario_rrhh").eq("fecha", fecha),
         db.from("domingo_no_convocados").select("id, empleado_id, motivo, detalle").eq("fecha", fecha),
         db.from("domingo_confirmaciones").select("encargado_id, confirmado_at").eq("fecha", fecha),
         db.rpc("domingo_historial", { p_fecha: fecha, p_semanas: 12 }),
+        db.from("domingo_personal").select("empleado_id, fecha").gte("fecha", sumarDias(fecha, -84)).lt("fecha", fecha),
       ])
-      const error = cfg.error || fec.error || per.error || mot.error || conf.error || hist.error
+      const error = cfg.error || fec.error || per.error || mot.error || conf.error || hist.error || prev.error
       if (error) throw error
+      const convocadosAntes: Record<string, string[]> = {}
+      for (const h of (prev.data || []) as { empleado_id: string; fecha: string }[]) (convocadosAntes[h.empleado_id] ||= []).push(h.fecha)
       const trabajados: Record<string, string[]> = {}
       for (const h of (hist.data || []) as { empleado_id: string; fecha: string }[]) (trabajados[h.empleado_id] ||= []).push(h.fecha)
       return {
         cfg: { ...CONFIG_DOMINGO_DEFECTO, ...(cfg.data || {}) } as DomingoConfig,
         fec: (fec.data || null) as DomingoFecha | null,
-        filas: (per.data || []) as Fila[], motivos: (mot.data || []) as Motivo[], confs: (conf.data || []) as Conf[], trabajados,
+        filas: (per.data || []) as Fila[], motivos: (mot.data || []) as Motivo[], confs: (conf.data || []) as Conf[], trabajados, convocadosAntes,
       }
     },
   })
@@ -70,10 +75,12 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
     const ausente = ausentes[e.id]
     return {
       e, turno, motivo, trabajados, ausente, racha: rachaDomingos(trabajados, fecha),
-      senal: senalDomingo({ trabajados, fecha, umbral: cfg.umbral_seguidos, ventana: cfg.domingos_historial, convocado: !!turno, ausente: !!ausente, tieneMotivo: !!motivo }),
+      senal: senalDomingo({ trabajados, fecha, umbral: cfg.umbral_seguidos, ventana: cfg.domingos_historial, convocado: !!turno, ausente: !!ausente, tieneMotivo: !!motivo, convocadosAntes: data?.convocadosAntes[e.id] }),
     }
   }), [empleados, data, ausentes, fecha, cfg.umbral_seguidos, cfg.domingos_historial])
 
+  const visibles = mostrar ? filas.filter((f) => mostrar.has(f.e.id)) : filas
+  const bloqueado = !esRRHH && !!miConf
   const convocados = filas.filter((f) => f.turno).length
   const faltanMotivos = filas.filter((f) => f.senal === "falta_motivo").length
   const conDescanso = filas.filter((f) => f.senal === "descanso").length
@@ -114,7 +121,11 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
   }
   const confirmar = async () => {
     if (!yoId) return
-    if (faltanMotivos > 0) { toast.error("Antes de confirmar, indicá el motivo de quienes no estás convocando"); return }
+    if (faltanMotivos > 0) {
+      const ocultos = filas.filter((f) => f.senal === "falta_motivo" && !visibles.includes(f)).length
+      toast.error(ocultos > 0 ? `Falta el motivo de ${ocultos} persona(s) de otra sucursal: sacá el filtro para verlas` : "Antes de confirmar, indicá el motivo de quienes no estás convocando")
+      return
+    }
     ok((await db.from("domingo_confirmaciones").insert({ fecha, encargado_id: yoId })).error, "Personal del domingo confirmado")
   }
   const reabrir = async () => {
@@ -122,7 +133,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
     ok((await db.from("domingo_confirmaciones").delete().eq("fecha", fecha).eq("encargado_id", yoId)).error)
   }
 
-  const textoLimite = format(limite, "EEEE d/MM 'a las' HH:mm", { locale: es })
+  const textoLimite = limiteEnTexto(limite)
   const nomEnc = (id: string) => { const e = empleados.find((x) => x.id === id); return e ? `${e.apellido}, ${e.nombre}` : "Otro encargado" }
 
   return (
@@ -130,9 +141,9 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 font-semibold"><Sun className="h-4 w-4 text-accent" /> Personal para el domingo {format(parseISO(fecha), "d 'de' MMMM", { locale: es })}</div>
         {abre && !esRRHH && (
-          plazo === "confirmado" ? <Badge className="gap-1"><CheckCircle2 className="h-3 w-3" /> Confirmado el {format(new Date(miConf!.confirmado_at), "d/MM HH:mm")}</Badge>
+          plazo === "confirmado" ? <Badge className="gap-1"><CheckCircle2 className="h-3 w-3" /> Confirmado el {fechaHoraArg(miConf!.confirmado_at)}</Badge>
           : plazo === "vencido" ? <Badge variant="destructive" className="gap-1"><TriangleAlert className="h-3 w-3" /> Fuera de plazo: vencía el {textoLimite}</Badge>
-          : plazo === "vence_hoy" ? <Badge variant="destructive" className="gap-1"><Clock className="h-3 w-3" /> Vence hoy a las {format(limite, "HH:mm")}</Badge>
+          : plazo === "vence_hoy" ? <Badge variant="destructive" className="gap-1"><Clock className="h-3 w-3" /> Vence hoy a las {fechaHoraArg(limite).split(" ")[1]}</Badge>
           : <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" /> Confirmar antes del {textoLimite}</Badge>
         )}
         {abre && esRRHH && <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" /> Plazo: {textoLimite}</Badge>}
@@ -151,8 +162,8 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
           </div>
 
           <div className="divide-y rounded-md border">
-            {filas.length === 0 && <p className="p-3 text-sm text-muted-foreground">No hay personas en tu equipo para mostrar.</p>}
-            {filas.map(({ e, turno, motivo, trabajados, ausente, racha, senal }) => {
+            {visibles.length === 0 && <p className="p-3 text-sm text-muted-foreground">No hay personas en tu equipo para mostrar.</p>}
+            {visibles.map(({ e, turno, motivo, trabajados, ausente, racha, senal }) => {
               const actual = turno ? clave(turno.hora_entrada, turno.hora_salida) : "none"
               const opciones = franjas.map((f) => clave(f.desde, f.hasta))
               if (turno && !opciones.includes(actual)) opciones.push(actual)
@@ -175,7 +186,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
                     {turno?.estado === "ajuste_pedido" && <Badge variant="destructive">RRHH pide ajuste: {turno.comentario_rrhh}</Badge>}
                     {ausente ? <Badge variant="secondary">{ausente}</Badge> : (
                       <>
-                        <Select value={actual} onValueChange={(v) => setHorario(e.id, v, turno)}>
+                        <Select value={actual} disabled={bloqueado} onValueChange={(v) => setHorario(e.id, v, turno)}>
                           <SelectTrigger className="h-8 w-36" aria-label={`Horario de ${e.apellido}`}><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">No convocar</SelectItem>
@@ -183,7 +194,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
                           </SelectContent>
                         </Select>
                         {!turno && (
-                          <Select value={motivo?.motivo || "none"} onValueChange={(v) => setMotivo(e.id, v)}>
+                          <Select value={motivo?.motivo || "none"} disabled={bloqueado} onValueChange={(v) => setMotivo(e.id, v)}>
                             <SelectTrigger className="h-8 w-48" aria-label={`Motivo de ${e.apellido}`}><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="none">Sin motivo cargado</SelectItem>
@@ -203,7 +214,7 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
 
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm">
-              <span className="font-semibold">{convocados}</span> convocados
+              <span className="font-semibold">{convocados}</span> convocados{mostrar && visibles.length < filas.length ? " en todo tu equipo" : ""}
               {conDescanso > 0 && <span className="text-destructive"> · {conDescanso} con {cfg.umbral_seguidos}+ domingos seguidos</span>}
               {faltanMotivos > 0 && <span className="text-accent"> · {faltanMotivos} sin motivo</span>}
             </span>
@@ -212,11 +223,11 @@ export function PersonalDomingo({ fecha, empleados, yoId, esRRHH, ausentes = {} 
               : <Button size="sm" onClick={confirmar} disabled={!yoId}><CheckCircle2 className="mr-1 h-4 w-4" /> Confirmar personal del domingo</Button>)}
             {esRRHH && (
               <span className="text-xs text-muted-foreground">
-                {data?.confs.length ? `Confirmaron: ${data.confs.map((c) => `${nomEnc(c.encargado_id)} (${format(new Date(c.confirmado_at), "d/MM HH:mm")})`).join(" · ")}` : "Todavía no confirmó ningún encargado."}
+                {data?.confs.length ? `Confirmaron: ${data.confs.map((c) => `${nomEnc(c.encargado_id)} (${fechaHoraArg(c.confirmado_at)})`).join(" · ")}` : "Todavía no confirmó ningún encargado."}
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">Si RRHH pide un ajuste, elegí de nuevo el horario de esa persona. Si cambiás algo después de confirmar, volvé a confirmar.</p>
+          <p className="text-xs text-muted-foreground">Si RRHH pide un ajuste, elegí de nuevo el horario de esa persona. Para cambiar algo después de confirmar, tocá “Volver a editar” y confirmá de nuevo.</p>
         </>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   CONFIG_DOMINGO_DEFECTO, domingosAnteriores, estadoPlazo, franjasDelDomingo, franjasValidas,
-  limiteConfirmacion, proximoDomingo, rachaDomingos, senalDomingo,
+  fechaHoraArg, limiteConfirmacion, limiteEnTexto, proximoDomingo, rachaDomingos, senalDomingo,
 } from "../src/lib/domingoPersonal"
 
 const DOM = "2026-12-13" // domingo
@@ -30,12 +30,20 @@ describe("domingos seguidos", () => {
     expect(senalDomingo({ ...base, trabajados: [], convocado: false })).toBe("ok")
     expect(senalDomingo({ ...base, trabajados: ["2026-11-29"], convocado: false })).toBe("ok")
   })
+  it("no pide motivo si estuvo convocada hace poco aunque no haya fichado", () => {
+    expect(senalDomingo({ ...base, trabajados: ["2026-11-15"], convocadosAntes: ["2026-12-06"], convocado: false })).toBe("ok")
+  })
 })
 
 describe("plazo y horarios", () => {
   it("el límite cae el día configurado de esa semana, en hora argentina", () => {
     expect(limiteConfirmacion(DOM, 4, "18:00").toISOString()).toBe("2026-12-10T21:00:00.000Z")
     expect(limiteConfirmacion(DOM, 6, "12:00:00").toISOString()).toBe("2026-12-12T15:00:00.000Z")
+  })
+  it("muestra el límite en hora argentina sin importar la zona del navegador", () => {
+    const l = limiteConfirmacion(DOM, 4, "18:00")
+    expect(fechaHoraArg(l)).toBe("10/12 18:00")
+    expect(limiteEnTexto(l)).toBe("jueves 10/12 a las 18:00")
   })
   it("marca en plazo, vence hoy, vencido y confirmado", () => {
     const cfg = { dia_limite: 4, hora_limite: "18:00" }

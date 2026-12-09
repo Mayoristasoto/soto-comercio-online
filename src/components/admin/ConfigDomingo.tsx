@@ -9,11 +9,10 @@ import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
-import { format } from "date-fns"
 import { BedDouble, CheckCircle2, Plus, Sun, Trash2, TriangleAlert } from "lucide-react"
 import {
   CONFIG_DOMINGO_DEFECTO, DIAS_LIMITE, esDomingo, estadoPlazo, franjasValidas, hoyArgentina, limiteConfirmacion,
-  proximoDomingo, rachaDomingos, type DomingoConfig, type DomingoFecha, type Franja,
+  fechaHoraArg, limiteEnTexto, proximoDomingo, rachaDomingos, type DomingoConfig, type DomingoFecha, type Franja,
 } from "@/lib/domingoPersonal"
 
 const db = supabase as any
@@ -173,7 +172,7 @@ export default function ConfigDomingo() {
               <Label htmlFor="dom-fecha">Domingo</Label>
               <Input id="dom-fecha" type="date" step={7} className="w-44" value={fecha} onChange={(e) => e.target.value && setFecha(e.target.value)} />
             </div>
-            {limite && <p className="pb-2 text-sm text-muted-foreground">Los encargados tienen hasta el {format(limite, "d/MM 'a las' HH:mm")}.</p>}
+            {limite && <p className="pb-2 text-sm text-muted-foreground">Los encargados tienen hasta el {limiteEnTexto(limite)}.</p>}
           </div>
           {!valida && <p className="text-sm text-destructive">Esa fecha no es domingo.</p>}
 
@@ -205,7 +204,7 @@ export default function ConfigDomingo() {
                     return (
                       <Badge key={g.id} variant={estado === "confirmado" ? "default" : estado === "en_plazo" ? "secondary" : "destructive"} className="gap-1">
                         {estado === "confirmado" ? <CheckCircle2 className="h-3 w-3" /> : estado !== "en_plazo" ? <TriangleAlert className="h-3 w-3" /> : null}
-                        {g.apellido}, {g.nombre}: {estado === "confirmado" ? `confirmó ${format(new Date(c.confirmado_at), "d/MM HH:mm")}` : estado === "vencido" ? "fuera de plazo" : estado === "vence_hoy" ? "vence hoy" : "pendiente"}
+                        {g.apellido}, {g.nombre}: {estado === "confirmado" ? `confirmó ${fechaHoraArg(c.confirmado_at)}` : estado === "vencido" ? "fuera de plazo" : estado === "vence_hoy" ? "vence hoy" : "pendiente"}
                       </Badge>
                     )
                   })}

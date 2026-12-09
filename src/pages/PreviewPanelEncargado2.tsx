@@ -315,8 +315,8 @@ export default function PreviewPanelEncargado2() {
               ))}
             </div>
 
-            <PersonalDomingo fecha={dias[6]} empleados={empleados.filter((e) => idsVista.has(e.id))} yoId={yoId} esRRHH={esRRHH}
-              ausentes={Object.fromEntries(ausVista.filter((a) => a.desde <= dias[6] && dias[6] <= a.hasta).map((a) => [a.empleado_id, a.tipo]))} />
+            <PersonalDomingo fecha={dias[6]} empleados={empleados} mostrar={idsVista} yoId={yoId} esRRHH={esRRHH}
+              ausentes={Object.fromEntries(ausencias.filter((a) => a.desde <= dias[6] && dias[6] <= a.hasta).map((a) => [a.empleado_id, a.tipo]))} />
 
             <Tabs defaultValue="dia">
               <TabsList>
