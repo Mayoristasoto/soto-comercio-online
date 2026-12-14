@@ -1,5 +1,10 @@
 # Roadmap
 
+## Recuperación de contraseña
+- [x] Corregir destino del correo y abrir formulario público, incluyendo enlaces anteriores.
+- [x] Probar formulario, validaciones y enlaces vencidos en el navegador con respuestas simuladas; 10 pruebas automáticas correctas, sin cambiar cuentas reales.
+- [ ] Comprobar un correo real después de publicar: requiere abrir el enlace recibido por el usuario.
+
 ## Horario 2: copias y migración de la semana actual
 - [x] Copiar o mover un turno a otra persona lleva solo el horario; el puesto es el propio del destino (copia, mover, varios a la vez, panel de disponibles).
 - [x] Corregir los turnos ya copiados a Victor Emanuel Ibañez con puesto equivocado (3 turnos, ahora Auxiliar Depósito).

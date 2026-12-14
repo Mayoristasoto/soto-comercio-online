@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Password recovery uses the public ResetPassword page with SDK-validated getUser and updateUser; legacy /unifiedauth and recovery events on /auth share it so old emails never bypass the reset form.
+
 - Apply punctuality type filters and ordering through a pure projection shared by the table, employee detail and PDF inputs so exports match the selected incidents without changing stored records.
 
 - Keep pause report pairing and summaries in a shared pure module used by the Fichero view and exports, so on-screen and downloaded durations agree.

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { supabase } from "@/integrations/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -9,8 +9,20 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Shield, Mail, Lock, User, Building, Scan } from "lucide-react"
 import FacialRecognitionAuth from "@/components/FacialRecognitionAuth"
+import ResetPassword from "./ResetPassword"
 
 export default function UnifiedAuth() {
+  const [recovery, setRecovery] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery")
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+  return recovery ? <ResetPassword /> : <LoginForm />
+}
+
+function LoginForm() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { toast } = useToast()
@@ -19,7 +31,8 @@ export default function UnifiedAuth() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [resetEmail, setResetEmail] = useState("")
-  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [showResetPassword, setShowResetPassword] = useState(searchParams.get("recuperar") === "1")
+  const recoveryDetected = useRef(false)
 
   // Obtener el módulo de destino de los parámetros de URL
   const redirectTo = searchParams.get('redirect') || '/dashboard'
@@ -48,7 +61,7 @@ export default function UnifiedAuth() {
           await supabase.auth.signOut()
           return
         }
-        if (user) {
+        if (user && !recoveryDetected.current) {
           await navigateAfterLogin(user.id)
         }
       } catch (error) {
@@ -57,16 +70,17 @@ export default function UnifiedAuth() {
       }
     }
     
-    checkAuth()
-
     // Escuchar cambios de autenticación
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        if (event === 'SIGNED_IN' && session) {
+        if (event === 'PASSWORD_RECOVERY') recoveryDetected.current = true
+        if (event === 'SIGNED_IN' && session && !recoveryDetected.current) {
           void navigateAfterLogin(session.user.id)
         }
       }
     )
+
+    checkAuth()
 
     return () => subscription.unsubscribe()
   }, [navigateAfterLogin])
@@ -321,7 +335,7 @@ export default function UnifiedAuth() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-        redirectTo: `${window.location.origin}/unifiedauth`,
+        redirectTo: `${window.location.origin}/reset-password`,
       })
 
       if (error) {

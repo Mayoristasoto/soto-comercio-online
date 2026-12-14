@@ -17,6 +17,7 @@ import { AdminLayout } from "./components/admin/AdminLayout";
 // Pages
 import Index from "./pages/Index";
 import UnifiedAuth from "./pages/UnifiedAuth";
+import ResetPassword from "./pages/ResetPassword";
 import HomePublico from "./pages/HomePublico";
 import Fichero from "./pages/Fichero";
 import Tareas from "./pages/Tareas";
@@ -140,6 +141,8 @@ const App = () => (
           
           {/* Autenticación unificada */}
           <Route path="/auth" element={<UnifiedAuth />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/unifiedauth" element={<ResetPassword />} />
           
           {/* Página única de Controles (login propio, solo checklist) */}
           <Route path="/controles" element={<ControlesAcceso />}>
