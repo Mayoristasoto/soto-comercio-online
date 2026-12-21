@@ -115,6 +115,6 @@
 
 ## Martí tarde y propuesta de banco de horas
 - [x] Crear nuevos turnos 12:00–20:00 con 40 minutos de descanso, preservando días y excepciones existentes.
-- [ ] Asignar nuevos turnos desde 21/12/2026 a Conforti, Espina, Palma y Lamas; Vera mantiene todos sus horarios originales.
-- [ ] Actualizar Horario 2 mediante sus operaciones autorizadas, conservando versiones publicadas.
-- [ ] Entregar propuesta legal de banco de horas por minutos completos, sin activación automática.
+- [x] Asignar nuevos turnos desde 21/12/2026 a Conforti, Espina, Palma y Lamas; verificar las cuatro asignaciones y los dos horarios originales de Vera.
+- [ ] Actualizar Horario 2 mediante sus operaciones autorizadas: requiere sesión real de RRHH para nueva versión y publicación; el chat no dispone de esa sesión.
+- [x] Revisar LCT actualizada, arts. 197, 197 bis, 198 y 201, y entregar propuesta de banco por minutos completos; sin activar ni sustituir pagos de extras.
