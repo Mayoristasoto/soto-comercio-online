@@ -15835,6 +15835,12 @@ export type Database = {
         Args: { p_sucursal_id?: string }
         Returns: number
       }
+      puede_operar_checklist: { Args: { _control: string }; Returns: boolean }
+      puede_operar_foto_control: { Args: { _path: string }; Returns: boolean }
+      puede_operar_sucursal: {
+        Args: { _modulo: string; _sucursal: string }
+        Returns: boolean
+      }
       recalcular_fichajes_tardios_empleado: {
         Args: { p_empleado_id: string; p_fecha_desde?: string }
         Returns: undefined
@@ -15961,6 +15967,7 @@ export type Database = {
         Args: { _planificacion_id: string }
         Returns: number
       }
+      tiene_permiso_operativo: { Args: { _modulo: string }; Returns: boolean }
       user_has_admin_role: {
         Args: Record<PropertyKey, never>
         Returns: boolean
