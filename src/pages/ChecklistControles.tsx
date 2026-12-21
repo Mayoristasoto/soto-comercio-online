@@ -126,12 +126,12 @@ export default function ChecklistControles() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
+          {isAdmin() && <Button variant="outline" asChild>
             <Link to={`${base}/plantillas`}>
               <LayoutList className="mr-2 h-4 w-4" />
               Plantillas
             </Link>
-          </Button>
+          </Button>}
           <Button onClick={() => setNuevoOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Nuevo control

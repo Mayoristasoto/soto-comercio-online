@@ -33,9 +33,9 @@ export function EvidenciaUploader({
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [fotoAbierta, setFotoAbierta] = useState<string | null>(null);
   const [historialAbierto, setHistorialAbierto] = useState(false);
-  const { isAdmin } = usePermissions();
-  // Las fotos del control solo son visibles para admin; los demás pueden cargarlas pero no verlas
-  const puedeVerFotos = isAdmin();
+  const { isAdmin, hasAnyPermission } = usePermissions();
+  // El permiso personal habilita las evidencias; el alcance real lo valida Storage.
+  const puedeVerFotos = isAdmin() || hasAnyPermission('checklist', ['operar', 'operar_todas']);
 
   useEffect(() => {
     let cancelado = false;

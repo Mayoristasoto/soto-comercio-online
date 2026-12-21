@@ -119,3 +119,9 @@
 - [x] Horario 2 de José Martí publicado con 12:00–20:00 (semanas 21/12 y 28/12, versión 2) para Conforti, Espina, Lamas y Palma; publicación directa a pedido de Gonzalo, asentada en el historial.
 - [x] Revisar LCT actualizada, arts. 197, 197 bis, 198 y 201, y entregar propuesta de banco por minutos completos; sin activar ni sustituir pagos de extras.
 - [x] Incidencias del 21/12 recalculadas: anuladas (no borradas) las tardanzas y cruces rojas de Conforti, Espina, Lamas, Palma y Díaz; Díaz pasa a 10:00–18:00 desde el 21/12 (turno fijo y Horario 2 de Administración publicados).
+
+## Acceso de Andrés Voikli
+- [x] Confirmar cuenta y alcance: Checklist y Recorrido en todas las sucursales, sin administrador RRHH.
+- [x] Guardar los dos permisos personales y proteger controles, hallazgos y fotos por su alcance.
+- [x] Probar Checklist y Recorrido en navegador con sesión simulada, permiso de fotos y bloqueo de Administración; verificar los dos permisos guardados y ningún rol admin.
+- [ ] Confirmar ingreso y guardado reales con Andrés después de publicar; requiere su sesión y contraseña.
