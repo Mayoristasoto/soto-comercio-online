@@ -112,3 +112,9 @@
 - [x] Panel del encargado: historial de domingos por persona, aviso de descanso, motivo de no convocados y confirmación con plazo; 9 pruebas de reglas.
 - [ ] Ver el flujo con sesión real de encargado y de RRHH: Supabase externo no permite iniciar sesión desde acá.
 - [ ] Los turnos del domingo todavía no alimentan kiosco ni tardanzas.
+
+## Martí tarde y propuesta de banco de horas
+- [ ] Crear nuevos turnos 12:00–20:00 con 40 minutos de descanso, preservando días y excepciones existentes.
+- [ ] Asignar nuevos turnos: espera fecha de inicio elegida por Gonzalo.
+- [ ] Actualizar Horario 2 mediante sus operaciones autorizadas, conservando versiones publicadas.
+- [ ] Entregar propuesta legal de banco de horas por minutos completos, sin activación automática.
