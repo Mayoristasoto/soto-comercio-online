@@ -118,4 +118,4 @@
 - [x] Asignar nuevos turnos desde 21/12/2026 a Conforti, Espina, Palma y Lamas; verificar las cuatro asignaciones y los dos horarios originales de Vera.
 - [x] Horario 2 de José Martí publicado con 12:00–20:00 (semanas 21/12 y 28/12, versión 2) para Conforti, Espina, Lamas y Palma; publicación directa a pedido de Gonzalo, asentada en el historial.
 - [x] Revisar LCT actualizada, arts. 197, 197 bis, 198 y 201, y entregar propuesta de banco por minutos completos; sin activar ni sustituir pagos de extras.
-- [ ] Recalcular incidencias del 21/12: detalle entregado (4 tardanzas y 4 cruces rojas de Conforti, Espina, Lamas y Palma a anular, conservando historial); espera la aprobación de Gonzalo para aplicar.
+- [x] Incidencias del 21/12 recalculadas: anuladas (no borradas) las tardanzas y cruces rojas de Conforti, Espina, Lamas, Palma y Díaz; Díaz pasa a 10:00–18:00 desde el 21/12 (turno fijo y Horario 2 de Administración publicados).
