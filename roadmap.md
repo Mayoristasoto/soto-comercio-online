@@ -114,7 +114,7 @@
 - [ ] Los turnos del domingo todavía no alimentan kiosco ni tardanzas.
 
 ## Martí tarde y propuesta de banco de horas
-- [ ] Crear nuevos turnos 12:00–20:00 con 40 minutos de descanso, preservando días y excepciones existentes.
-- [ ] Asignar nuevos turnos: espera fecha de inicio elegida por Gonzalo.
+- [x] Crear nuevos turnos 12:00–20:00 con 40 minutos de descanso, preservando días y excepciones existentes.
+- [ ] Asignar nuevos turnos desde 21/12/2026 a Conforti, Espina, Palma y Lamas; Vera mantiene todos sus horarios originales.
 - [ ] Actualizar Horario 2 mediante sus operaciones autorizadas, conservando versiones publicadas.
 - [ ] Entregar propuesta legal de banco de horas por minutos completos, sin activación automática.
