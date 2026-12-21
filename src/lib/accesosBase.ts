@@ -70,3 +70,7 @@ export function rutasOperativasPersonales(permisos: { modulo: string; permiso: s
     .filter(p => p.habilitado && ['operar', 'operar_todas'].includes(p.permiso) && rutas[p.modulo])
     .map(p => rutas[p.modulo]))]
 }
+
+export function rutaOperativaPermitida(path: string, destinos: string[]): boolean {
+  return destinos.some(route => path === route || path.startsWith(route + '/'))
+}

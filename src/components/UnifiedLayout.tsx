@@ -20,7 +20,7 @@ import { RoleViewSwitcher } from "@/components/admin/RoleViewSwitcher"
 import { SelectorPerfilVista } from "@/components/navegacion/SelectorPerfilVista"
 import { AlertasCampanita } from "@/components/AlertasCampanita"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { rutasOperativasPersonales } from "@/lib/accesosBase"
+import { rutasOperativasPersonales, rutaOperativaPermitida } from "@/lib/accesosBase"
 
 
 export default function UnifiedLayout() {
@@ -197,7 +197,8 @@ export default function UnifiedLayout() {
       const { data: permisos } = await supabase.from('empleado_permisos')
         .select('modulo, permiso, habilitado')
         .eq('empleado_id', empleado.id)
-      setRutasPersonales(rutasOperativasPersonales(permisos || []))
+      const destinosPersonales = rutasOperativasPersonales(permisos || [])
+      setRutasPersonales(destinosPersonales)
       setUserInfo({
         id: empleado.id,
         nombre: empleado.nombre,
@@ -238,7 +239,8 @@ export default function UnifiedLayout() {
           '/premios'
         ]
 
-        const hasAccess = empleadoRoutes.some(route => currentPath.startsWith(route))
+        const hasAccess = empleadoRoutes.some(route => currentPath.startsWith(route)) ||
+          rutaOperativaPermitida(currentPath, destinosPersonales)
 
         if (!hasAccess) {
           navigate('/mi-dashboard')

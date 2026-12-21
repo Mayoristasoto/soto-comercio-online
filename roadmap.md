@@ -124,4 +124,5 @@
 - [x] Confirmar cuenta y alcance: Checklist y Recorrido en todas las sucursales, sin administrador RRHH.
 - [x] Guardar los dos permisos personales y proteger controles, hallazgos y fotos por su alcance.
 - [x] Probar Checklist y Recorrido en navegador con sesión simulada, permiso de fotos y bloqueo de Administración; verificar los dos permisos guardados y ningún rol admin.
+- [x] Corregir hallazgo de revisión: los permisos recién cargados habilitan también las rutas y detalles para perfil empleado; 6 pruebas y navegación simulada correctas, Administración bloqueada.
 - [ ] Confirmar ingreso y guardado reales con Andrés después de publicar; requiere su sesión y contraseña.
