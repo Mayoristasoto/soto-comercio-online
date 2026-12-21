@@ -20,6 +20,7 @@ import { RoleViewSwitcher } from "@/components/admin/RoleViewSwitcher"
 import { SelectorPerfilVista } from "@/components/navegacion/SelectorPerfilVista"
 import { AlertasCampanita } from "@/components/AlertasCampanita"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { rutasOperativasPersonales } from "@/lib/accesosBase"
 
 
 export default function UnifiedLayout() {
@@ -29,6 +30,7 @@ export default function UnifiedLayout() {
   const [loading, setLoading] = useState(true)
   const [debeCambiarPassword, setDebeCambiarPassword] = useState(false)
   const [soloReporte, setSoloReporte] = useState(false)
+  const [rutasPersonales, setRutasPersonales] = useState<string[]>([])
 
   // Usuarios "solo reporte rápido": nunca salen de esa pantalla
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function UnifiedLayout() {
       '/solicitudes',
       '/rrhh/solicitudes',
       '/mis-recibos',
+      ...rutasPersonales,
       ...accesos.filter(a => a.activo).map(a => a.url.split('#')[0].split('?')[0]),
     ]
     const path = location.pathname
@@ -94,7 +97,7 @@ export default function UnifiedLayout() {
     if (!permitido) {
       navigate('/panel-encargado', { replace: true })
     }
-  }, [isGerenteUser, loadingAccesos, accesos, location.pathname, navigate])
+  }, [isGerenteUser, loadingAccesos, accesos, rutasPersonales, location.pathname, navigate])
 
 
   // Notificaciones
@@ -191,6 +194,10 @@ export default function UnifiedLayout() {
       }
 
       // Guardar información del usuario
+      const { data: permisos } = await supabase.from('empleado_permisos')
+        .select('modulo, permiso, habilitado')
+        .eq('empleado_id', empleado.id)
+      setRutasPersonales(rutasOperativasPersonales(permisos || []))
       setUserInfo({
         id: empleado.id,
         nombre: empleado.nombre,

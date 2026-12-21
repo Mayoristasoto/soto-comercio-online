@@ -62,3 +62,11 @@ export function rolTieneAccesoBase(rol: string, path: string): boolean {
   if (base === "todo") return true
   return base.includes(path)
 }
+
+// Solo estos permisos operativos agregan destinos; nunca habilitan RRHH completo.
+export function rutasOperativasPersonales(permisos: { modulo: string; permiso: string; habilitado: boolean }[]): string[] {
+  const rutas: Record<string, string> = { checklist: '/rrhh/checklist', recorrido: '/rrhh/recorrido' }
+  return [...new Set(permisos
+    .filter(p => p.habilitado && ['operar', 'operar_todas'].includes(p.permiso) && rutas[p.modulo])
+    .map(p => rutas[p.modulo]))]
+}
