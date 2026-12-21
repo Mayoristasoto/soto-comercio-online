@@ -118,3 +118,4 @@
 - [x] Asignar nuevos turnos desde 21/12/2026 a Conforti, Espina, Palma y Lamas; verificar las cuatro asignaciones y los dos horarios originales de Vera.
 - [ ] Actualizar Horario 2 mediante sus operaciones autorizadas: requiere sesión real de RRHH para nueva versión y publicación; el chat no dispone de esa sesión.
 - [x] Revisar LCT actualizada, arts. 197, 197 bis, 198 y 201, y entregar propuesta de banco por minutos completos; sin activar ni sustituir pagos de extras.
+- [ ] Recalcular incidencias del 21/12 (anular las 4 tardanzas de Conforti, Espina, Lamas y Palma, conservando historial): espera la publicación de 12:00–20:00 en Horario 2; al 21/12 16:00 sigue publicado 10:30–18:30.
