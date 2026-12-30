@@ -125,4 +125,7 @@
 - [x] Guardar los dos permisos personales y proteger controles, hallazgos y fotos por su alcance.
 - [x] Probar Checklist y Recorrido en navegador con sesión simulada, permiso de fotos y bloqueo de Administración; verificar los dos permisos guardados y ningún rol admin.
 - [x] Corregir hallazgo de revisión: los permisos recién cargados habilitan también las rutas y detalles para perfil empleado; 6 pruebas y navegación simulada correctas, Administración bloqueada.
+- [x] Recorrido: solo RRHH ve eliminar, Góndolas, Criterios y Editor (sin permiso, eliminar borraba los hallazgos y dejaba el recorrido).
+- [ ] Publicar: el sitio en vivo es del 21/12 14:58, anterior a los permisos personales; por eso Andrés vuelve al panel.
+- [ ] Andrés solo se ve a sí mismo al elegir responsable o personal de turno; espera que el usuario confirme si debe ver a todo el personal.
 - [ ] Confirmar ingreso y guardado reales con Andrés después de publicar; requiere su sesión y contraseña.

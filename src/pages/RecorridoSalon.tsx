@@ -216,6 +216,8 @@ const RecorridoSalon = () => {
   };
 
   const eliminarRecorrido = async (r: Recorrido) => {
+    // Sin permiso para borrar el recorrido, borrar antes los hallazgos los perdería.
+    if (!esAdmin) return;
     if (!confirm(`¿Eliminar el recorrido "${r.titulo ?? "sin título"}"?`)) return;
     await supabase.from("recorrido_hallazgos").delete().eq("recorrido_id", r.id);
     const { error } = await supabase.from("recorridos").delete().eq("id", r.id);
@@ -238,11 +240,11 @@ const RecorridoSalon = () => {
       <Tabs defaultValue="recorridos">
         <TabsList>
           <TabsTrigger value="recorridos">Recorridos</TabsTrigger>
-          <TabsTrigger value="plano"><Settings2 className="h-4 w-4 mr-1" /> Góndolas</TabsTrigger>
+          {esAdmin && <TabsTrigger value="plano"><Settings2 className="h-4 w-4 mr-1" /> Góndolas</TabsTrigger>}
           <TabsTrigger value="hallazgos"><AlertTriangle className="h-4 w-4 mr-1" /> Hallazgos</TabsTrigger>
           <TabsTrigger value="reportes"><Camera className="h-4 w-4 mr-1" /> Reportes rápidos</TabsTrigger>
-          <TabsTrigger value="criterios">Criterios</TabsTrigger>
-          <TabsTrigger value="editor"><LayoutGrid className="h-4 w-4 mr-1" /> Editor de layout</TabsTrigger>
+          {esAdmin && <TabsTrigger value="criterios">Criterios</TabsTrigger>}
+          {esAdmin && <TabsTrigger value="editor"><LayoutGrid className="h-4 w-4 mr-1" /> Editor de layout</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="recorridos">
@@ -273,9 +275,11 @@ const RecorridoSalon = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); eliminarRecorrido(r); }}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+                        {esAdmin && (
+                          <Button variant="ghost" size="icon" aria-label="Eliminar recorrido" onClick={(e) => { e.stopPropagation(); eliminarRecorrido(r); }}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
