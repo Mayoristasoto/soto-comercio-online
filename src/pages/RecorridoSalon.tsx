@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Map as MapIcon, Plus, Trash2, Settings2, LayoutGrid, AlertTriangle, Wand2, Camera } from "lucide-react";
 import { toast } from "sonner";
+import { cargarPersonalControles } from "@/lib/personalControles";
 import { HallazgosAbiertos } from "@/components/recorrido/HallazgosAbiertos";
 import { ReportesRapidosLista } from "@/components/recorrido/ReportesRapidosLista";
 import {
@@ -58,13 +59,13 @@ const RecorridoSalon = () => {
   }, []);
 
   const cargarBase = async () => {
-    const [{ data: suc }, { data: emp }, { data: cri }] = await Promise.all([
+    const [{ data: suc }, emp, { data: cri }] = await Promise.all([
       supabase.from("sucursales").select("id, nombre").eq("activa", true).order("nombre"),
-      supabase.from("empleados").select("id, nombre, apellido, sucursal_id").eq("activo", true).order("apellido"),
+      cargarPersonalControles(),
       supabase.from("recorrido_criterios").select("*").order("orden"),
     ]);
     setSucursales((suc as Sucursal[]) ?? []);
-    setEmpleados((emp as Empleado[]) ?? []);
+    setEmpleados(emp);
     setCriterios((cri as RecorridoCriterio[]) ?? []);
   };
 

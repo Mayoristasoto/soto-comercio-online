@@ -74,3 +74,28 @@ export function rutasOperativasPersonales(permisos: { modulo: string; permiso: s
 export function rutaOperativaPermitida(path: string, destinos: string[]): boolean {
   return destinos.some(route => path === route || path.startsWith(route + '/'))
 }
+
+// Pantallas que cada rol restringido puede abrir. El layout las usa para bloquear y las
+// pantallas para no ofrecer un botón que devolvería al inicio.
+const RUTAS_EMPLEADO = [
+  '/mi-dashboard', '/reconoce/premios', '/rrhh/vacaciones', '/vacaciones', '/rrhh/solicitudes', '/solicitudes',
+  '/operaciones/tareas', '/tareas', '/operaciones/fichero', '/fichero', '/reconoce', '/ranking', '/desafios',
+  '/insignias', '/premios',
+]
+const RUTAS_ENCARGADO = ['/panel-encargado', '/encargado', '/mi-dashboard', '/solicitudes', '/rrhh/solicitudes', '/mis-recibos']
+const REDIRECCIONES: Record<string, string> = { '/tareas': '/operaciones/tareas' }
+
+export function puedeAbrirRuta(
+  rol: string,
+  path: string,
+  opciones: { accesos: { url: string; activo: boolean }[]; personales: string[] },
+): boolean {
+  const limpio = path.split(/[?#]/)[0]
+  if (rutaOperativaPermitida(limpio, opciones.personales)) return true
+  if (rol === 'empleado') return RUTAS_EMPLEADO.some(r => limpio.startsWith(r))
+  if (rol === 'gerente_sucursal') {
+    const activos = opciones.accesos.filter(a => a.activo).map(a => a.url.split(/[?#]/)[0])
+    return rutaOperativaPermitida(REDIRECCIONES[limpio] ?? limpio, [...RUTAS_ENCARGADO, ...activos])
+  }
+  return true
+}

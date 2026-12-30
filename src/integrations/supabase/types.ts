@@ -15831,6 +15831,15 @@ export type Database = {
         Args: { p_gerente?: string; p_semana: string }
         Returns: Json
       }
+      personal_para_controles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          apellido: string
+          id: string
+          nombre: string
+          sucursal_id: string
+        }[]
+      }
       programar_reuniones_auto: {
         Args: { p_sucursal_id?: string }
         Returns: number

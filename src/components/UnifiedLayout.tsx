@@ -20,7 +20,7 @@ import { RoleViewSwitcher } from "@/components/admin/RoleViewSwitcher"
 import { SelectorPerfilVista } from "@/components/navegacion/SelectorPerfilVista"
 import { AlertasCampanita } from "@/components/AlertasCampanita"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { rutasOperativasPersonales, rutaOperativaPermitida } from "@/lib/accesosBase"
+import { rutasOperativasPersonales, puedeAbrirRuta } from "@/lib/accesosBase"
 
 
 export default function UnifiedLayout() {
@@ -82,18 +82,7 @@ export default function UnifiedLayout() {
   // Los gerentes solo pueden navegar a los destinos de las tarjetas de su panel
   useEffect(() => {
     if (!isGerenteUser || loadingAccesos) return
-    const permitidas = [
-      '/panel-encargado',
-      '/encargado',
-      '/mi-dashboard',
-      '/solicitudes',
-      '/rrhh/solicitudes',
-      '/mis-recibos',
-      ...rutasPersonales,
-      ...accesos.filter(a => a.activo).map(a => a.url.split('#')[0].split('?')[0]),
-    ]
-    const path = location.pathname
-    const permitido = permitidas.some(r => path === r || path.startsWith(r + '/'))
+    const permitido = puedeAbrirRuta('gerente_sucursal', location.pathname, { accesos, personales: rutasPersonales })
     if (!permitido) {
       navigate('/panel-encargado', { replace: true })
     }
@@ -219,28 +208,7 @@ export default function UnifiedLayout() {
       } else if (empleado.rol === 'gerente_sucursal') {
         // no-op aquí
       } else if (empleado.rol === 'empleado') {
-        const currentPath = location.pathname
-
-        const empleadoRoutes = [
-          '/mi-dashboard',
-          '/reconoce/premios',
-          '/rrhh/vacaciones',
-          '/vacaciones', // redirect legacy
-          '/rrhh/solicitudes',
-          '/solicitudes', // redirect legacy
-          '/operaciones/tareas',
-          '/tareas', // redirect legacy
-          '/operaciones/fichero',
-          '/fichero', // redirect legacy
-          '/reconoce',
-          '/ranking',
-          '/desafios',
-          '/insignias',
-          '/premios'
-        ]
-
-        const hasAccess = empleadoRoutes.some(route => currentPath.startsWith(route)) ||
-          rutaOperativaPermitida(currentPath, destinosPersonales)
+        const hasAccess = puedeAbrirRuta('empleado', location.pathname, { accesos: [], personales: destinosPersonales })
 
         if (!hasAccess) {
           navigate('/mi-dashboard')

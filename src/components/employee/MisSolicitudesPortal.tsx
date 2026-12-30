@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { supabase } from "@/integrations/supabase/client"
@@ -14,6 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner"
 import { CalendarDays, HandCoins, Shirt, ClipboardList } from "lucide-react"
 import { NuevaSolicitud } from "@/components/solicitudes/NuevaSolicitud"
+import { MisVacaciones } from "@/components/vacaciones/MisVacaciones"
+import { useRutasPermitidas } from "@/hooks/useRutasPermitidas"
+import { useRolePreview } from "@/contexts/RolePreviewContext"
 
 const TIPOS: Record<string, string> = {
   adelanto_sueldo: "Adelanto de sueldo", elemento: "Uniforme / EPP", dia_medico: "Día médico", permiso: "Permiso",
@@ -28,7 +31,10 @@ const fecha = (d: string) => d ? d.slice(0, 10).split("-").reverse().join("/") :
 
 export function MisSolicitudesPortal({ empleadoId }: { empleadoId: string }) {
   const qc = useQueryClient()
-  const [dialogo, setDialogo] = useState<"none" | "adelanto" | "uniforme">("none")
+  const navigate = useNavigate()
+  const { listo, puedeAbrir } = useRutasPermitidas()
+  const rol = useRolePreview()?.rolEfectivo ?? undefined
+  const [dialogo, setDialogo] = useState<"none" | "adelanto" | "uniforme" | "vacaciones">("none")
   const [u, setU] = useState({ elemento: "none", talle: "", cantidad: 1, motivo: "none", detalle: "" })
   const [enviando, setEnviando] = useState(false)
 
@@ -64,7 +70,7 @@ export function MisSolicitudesPortal({ empleadoId }: { empleadoId: string }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Button asChild variant="outline" className="h-auto py-4 flex-col gap-1"><Link to="/vacaciones"><CalendarDays className="h-6 w-6 text-primary" /><span className="font-semibold">Vacaciones</span><span className="text-xs text-muted-foreground">Ver días y pedir</span></Link></Button>
+        <Button variant="outline" className="h-auto py-4 flex-col gap-1" disabled={!listo} onClick={() => puedeAbrir("/vacaciones") ? navigate("/vacaciones") : setDialogo("vacaciones")}><CalendarDays className="h-6 w-6 text-primary" /><span className="font-semibold">Vacaciones</span><span className="text-xs text-muted-foreground">Ver días y pedir</span></Button>
         <Button variant="outline" className="h-auto py-4 flex-col gap-1" onClick={() => setDialogo("adelanto")}><HandCoins className="h-6 w-6 text-primary" /><span className="font-semibold">Adelanto o permiso</span><span className="text-xs text-muted-foreground">Adelanto, día médico o permiso</span></Button>
         <Button variant="outline" className="h-auto py-4 flex-col gap-1" onClick={() => setDialogo("uniforme")}><Shirt className="h-6 w-6 text-primary" /><span className="font-semibold">Uniforme / EPP</span><span className="text-xs text-muted-foreground">Pedir ropa o elementos</span></Button>
       </div>
@@ -92,6 +98,10 @@ export function MisSolicitudesPortal({ empleadoId }: { empleadoId: string }) {
 
       <Dialog open={dialogo === "adelanto"} onOpenChange={(o) => { if (!o) { setDialogo("none"); qc.invalidateQueries({ queryKey: ["mis-solicitudes-portal", empleadoId] }) } }}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Nueva solicitud</DialogTitle></DialogHeader><NuevaSolicitud empleadoId={empleadoId} /></DialogContent>
+      </Dialog>
+
+      <Dialog open={dialogo === "vacaciones"} onOpenChange={(o) => { if (!o) { setDialogo("none"); qc.invalidateQueries({ queryKey: ["mis-solicitudes-portal", empleadoId] }) } }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Mis vacaciones</DialogTitle></DialogHeader><MisVacaciones empleadoId={empleadoId} rol={rol} /></DialogContent>
       </Dialog>
 
       <Dialog open={dialogo === "uniforme"} onOpenChange={(o) => !o && setDialogo("none")}>

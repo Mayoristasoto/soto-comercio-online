@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getChecklistBase } from "@/lib/checklistBase";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { cargarPersonalControles } from "@/lib/personalControles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,14 +63,10 @@ export function NuevoControlDialog({ open, onOpenChange }: Props) {
       const db = supabase as any;
       const suc = await db.from("sucursales").select("id, nombre").eq("activa", true).order("nombre");
       const pl = await db.from("checklist_plantillas").select("id, nombre").eq("activo", true).order("nombre");
-      const emp = await db
-        .from("empleados")
-        .select("id, nombre, apellido, sucursal_id")
-        .eq("activo", true)
-        .order("apellido");
+      const emp = await cargarPersonalControles();
       setSucursales((suc.data as Sucursal[]) || []);
       setPlantillas((pl.data as Plantilla[]) || []);
-      setEmpleados((emp.data as Empleado[]) || []);
+      setEmpleados(emp);
     })();
   }, [open]);
 

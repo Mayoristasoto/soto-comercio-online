@@ -12,6 +12,7 @@ import { CheckSquare, Plus, Calendar, BarChart3, Users, Clock, AlertCircle, User
 import { useConfirm } from "@/hooks/useConfirm"
 import { supabase } from "@/integrations/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { useRutasPermitidas } from "@/hooks/useRutasPermitidas"
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog"
 import { TaskDelegationInfo } from "@/components/tasks/TaskDelegationInfo"
 import { DelegateTaskDialog } from "@/components/tasks/DelegateTaskDialog"
@@ -131,6 +132,7 @@ interface Tarea {
 
 export default function Tareas() {
   const { userInfo } = useOutletContext<{ userInfo: UserInfo }>()
+  const { puedeAbrir } = useRutasPermitidas()
   const { toast } = useToast()
   const { confirm, ConfirmationDialog } = useConfirm()
   const [tareas, setTareas] = useState<Tarea[]>([])
@@ -406,12 +408,14 @@ export default function Tareas() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link to="/instructivo/delegacion-tareas">
-            <Button variant="outline" size="sm">
-              <BookOpen className="h-4 w-4 mr-2" />
-              Ver Instructivo
-            </Button>
-          </Link>
+          {puedeAbrir("/instructivo/delegacion-tareas") && (
+            <Link to="/instructivo/delegacion-tareas">
+              <Button variant="outline" size="sm">
+                <BookOpen className="h-4 w-4 mr-2" />
+                Ver Instructivo
+              </Button>
+            </Link>
+          )}
           {(userInfo.rol === 'admin_rrhh' || userInfo.rol === 'gerente_sucursal') && (
             <Button onClick={() => setCreateDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />

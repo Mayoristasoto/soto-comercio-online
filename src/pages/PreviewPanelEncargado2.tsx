@@ -16,6 +16,7 @@ import { EquiposEncargadosDialog } from "@/components/encargado/EquiposEncargado
 import { HoyEnSucursal } from "@/components/encargado/HoyEnSucursal"
 import { MiEquipo } from "@/components/encargado/MiEquipo"
 import { PedidosEpp } from "@/components/encargado/PedidosEpp"
+import { useRutasPermitidas } from "@/hooks/useRutasPermitidas"
 import { toast } from "sonner"
 import { addDays, format, startOfWeek } from "date-fns"
 import { es } from "date-fns/locale"
@@ -38,6 +39,7 @@ const MOTIVOS = ["Ingreso", "Recambio por desgaste", "Rotura", "Pérdida", "Otro
 
 export default function PreviewPanelEncargado2() {
   const navigate = useNavigate()
+  const { puedeAbrir } = useRutasPermitidas()
   const [params, setParams] = useSearchParams()
   const tab = params.get("tab") || "hoy"
   const [nombre, setNombre] = useState("")
@@ -175,11 +177,11 @@ export default function PreviewPanelEncargado2() {
   const accesos = [
     { t: "Carga de vacaciones", i: Calendar, u: "/rrhh/vacaciones" },
     { t: "Cambios de horario", i: Repeat, u: "/encargado/ajustar-horarios" },
-    { t: "Tareas del día", i: ClipboardList, u: "/tareas" },
+    { t: "Tareas del día", i: ClipboardList, u: "/operaciones/tareas" },
     { t: "Control de insumos", i: Package, u: "/encargado/insumos" },
     { t: "Recorrido de salón", i: Eye, u: "/rrhh/recorrido" },
     { t: "Checklist", i: ClipboardList, u: "/rrhh/checklist" },
-  ]
+  ].filter((a) => puedeAbrir(a.u))
 
   const EncabezadoSucursal = ({ suc, personas }: { suc: string | null; personas: number }) => {
     const p = planDe(suc)

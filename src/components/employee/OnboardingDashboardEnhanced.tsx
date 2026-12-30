@@ -19,6 +19,7 @@ import {
 import { format, differenceInDays } from "date-fns";
 import { es } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
+import { useRutasPermitidas } from "@/hooks/useRutasPermitidas";
 
 interface OnboardingData {
   id: string;
@@ -52,6 +53,7 @@ export function OnboardingDashboardEnhanced() {
   const [tareas, setTareas] = useState<TareaOnboarding[]>([]);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { puedeAbrir } = useRutasPermitidas();
 
   useEffect(() => {
     loadOnboardingData();
@@ -264,7 +266,7 @@ export function OnboardingDashboardEnhanced() {
                     <p className="text-sm text-muted-foreground">{tarea.descripcion}</p>
                   </div>
                 </div>
-                {tarea.ruta && (
+                {tarea.ruta && puedeAbrir(tarea.ruta) && (
                   <Button onClick={() => ejecutarAccion(tarea)} size="sm">
                     Completar
                   </Button>
@@ -300,7 +302,7 @@ export function OnboardingDashboardEnhanced() {
                     <p className="text-sm text-muted-foreground">{tarea.descripcion}</p>
                   </div>
                 </div>
-                {tarea.ruta && (
+                {tarea.ruta && puedeAbrir(tarea.ruta) && (
                   <Button onClick={() => ejecutarAccion(tarea)} size="sm" variant="outline">
                     Ir
                   </Button>

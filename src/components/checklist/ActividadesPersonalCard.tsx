@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { cargarPersonalControles } from "@/lib/personalControles";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,15 +89,11 @@ export function ActividadesPersonalCard({ controlId, recorridoId, readOnly = fal
           .select("*")
           .eq(campoOrigen, idOrigen)
           .order("registrado_at", { ascending: false }),
-        db
-          .from("empleados")
-          .select("id, nombre, apellido")
-          .eq("activo", true)
-          .order("apellido"),
+        cargarPersonalControles(),
       ]);
       setActividades((act.data || []) as Actividad[]);
       setEmpleados(
-        (emp.data || []).map((e: any) => ({ id: e.id, nombre: `${e.apellido} ${e.nombre}` }))
+        emp.map((e) => ({ id: e.id, nombre: `${e.apellido} ${e.nombre}` }))
       );
     } finally {
       setLoading(false);

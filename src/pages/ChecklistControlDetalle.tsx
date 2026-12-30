@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { cargarPersonalControles } from "@/lib/personalControles";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,10 +108,13 @@ export default function ChecklistControlDetalle() {
         .from("checklist_control_encargados")
         .select("empleado_id, empleados(nombre, apellido)")
         .eq("control_id", id);
+      const filasEnc = (enc.data || []) as any[];
+      const personal = filasEnc.some((e) => !e.empleados) ? await cargarPersonalControles() : [];
       setEncargados(
-        (enc.data || []).map((e: any) =>
-          e.empleados ? `${e.empleados.apellido} ${e.empleados.nombre}` : "Empleado"
-        )
+        filasEnc.map((e) => {
+          const persona = e.empleados ?? personal.find((p) => p.id === e.empleado_id);
+          return persona ? `${persona.apellido} ${persona.nombre}` : "Empleado";
+        })
       );
 
       const its = await db.from("checklist_control_items").select("*").eq("control_id", id).order("orden");
