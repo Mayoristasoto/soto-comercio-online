@@ -16,7 +16,6 @@ import { CalendarDays, HandCoins, Shirt, ClipboardList } from "lucide-react"
 import { NuevaSolicitud } from "@/components/solicitudes/NuevaSolicitud"
 import { MisVacaciones } from "@/components/vacaciones/MisVacaciones"
 import { useRutasPermitidas } from "@/hooks/useRutasPermitidas"
-import { useRolePreview } from "@/contexts/RolePreviewContext"
 
 const TIPOS: Record<string, string> = {
   adelanto_sueldo: "Adelanto de sueldo", elemento: "Uniforme / EPP", dia_medico: "Día médico", permiso: "Permiso",
@@ -32,8 +31,7 @@ const fecha = (d: string) => d ? d.slice(0, 10).split("-").reverse().join("/") :
 export function MisSolicitudesPortal({ empleadoId }: { empleadoId: string }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const { listo, puedeAbrir } = useRutasPermitidas()
-  const rol = useRolePreview()?.rolEfectivo ?? undefined
+  const { listo, rol, puedeAbrir } = useRutasPermitidas()
   const [dialogo, setDialogo] = useState<"none" | "adelanto" | "uniforme" | "vacaciones">("none")
   const [u, setU] = useState({ elemento: "none", talle: "", cantidad: 1, motivo: "none", detalle: "" })
   const [enviando, setEnviando] = useState(false)
@@ -101,7 +99,7 @@ export function MisSolicitudesPortal({ empleadoId }: { empleadoId: string }) {
       </Dialog>
 
       <Dialog open={dialogo === "vacaciones"} onOpenChange={(o) => { if (!o) { setDialogo("none"); qc.invalidateQueries({ queryKey: ["mis-solicitudes-portal", empleadoId] }) } }}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Mis vacaciones</DialogTitle></DialogHeader><MisVacaciones empleadoId={empleadoId} rol={rol} /></DialogContent>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Mis vacaciones</DialogTitle></DialogHeader><MisVacaciones empleadoId={empleadoId} rol={rol ?? undefined} /></DialogContent>
       </Dialog>
 
       <Dialog open={dialogo === "uniforme"} onOpenChange={(o) => !o && setDialogo("none")}>
